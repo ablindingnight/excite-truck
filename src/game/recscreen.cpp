@@ -1,7 +1,19 @@
-// Records screen: the records menu ("records.lyt": "achievements", "tricks", "times") and one event's records
-// ("ep_records.lyt"), with the car icon textures ("caricons0.tex", ...).
-// Picks between achievements, tricks and times and opens the matching screen.
-// Talks to: achview, frname, carpick, stats, locale, uidraw.
+// Records screens (current profile). Records menu (records.lyt): the main menu's Records (popwarn.cpp; off until the
+// one mandatory tutorial, Basics 1, is passed): Achievements = trophy cabinet (achview.cpp), Tricks = Best Stunts
+// (frname.cpp), Times = Best Times (carpick.cpp). Event records box (ep_records.lyt): A (key PageUp, the "Records"
+// prompt) on the career event screen (evpath.cpp; tiers Excite, Super Excite, Mirror) or while picking a challenge on
+// the Challenge map (chalpath.cpp). Its 5 rows (stats.cpp), best first (score, then the better time): score, grade,
+// time, truck icon ("-" if empty; a row keeps a driver name, never shown), under "track - event" and the event's best
+// time (its own record, not the rows'). Excite-type events: race time, lowest best (TIME). Challenges (Gate, Ring,
+// Crush): XTRA TIME, seconds left at the end (Crush: its Time Bonus, 0 after a time out), highest best. Back closes it.
+// Rows: awards.cpp adds one when a one-player race (Excite Race or Challenge; not tutorials or Versus) runs to its end
+//    with a score not 0 in the top 5. It saves the truck raced and its trim and _E switch as they are then (stats.cpp).
+// Terms: _E = a truck's unlockable second version (Wolf_E; own icon); the garage stars a truck once its _E is open.
+//    _E switch: Up/Down in the career garage, saved per truck; on, the _E races. Each truck keeps two paint indexes
+//    (VehicleColor): trim, set by the career garage and Versus player 1 (mroll.cpp); body, by the Challenge garage.
+//    Icon (recordicon.h): truck, trim paint, frame picture 0/1 = _E switch. So a career row matches its race (but
+//    Mammoth_E, its own entry: frame 0); a Challenge row (plain truck, body paint) has trim and the career frame.
+// Talks to: achview, frname, carpick, stats, eve, race, caricontable, driver, grades, locale, uidraw.
 #include "game/mem.h"
 #include "game/widgetwin.h"
 #include "game/stats.h"
@@ -45,14 +57,15 @@ struct HighScore;
 s32 gRecordsMenuIndex = -1;
 
 
-// Stores the records menu row on close so the menu can return to it after a submenu.
+// Stores the records menu row on close, so the menu reopens on it after a submenu and on later visits.
 void SaveRecordsMenuIndex(struct Window*) { gRecordsMenuIndex = UIGetMenuIndex(); }
 
 // Restores the saved records menu row on open. The initial -1 leaves the default selection alone.
 void RestoreRecordsMenuIndex(void) { UISetMenuIndex(gRecordsMenuIndex); }
 
 
-// Records menu: achievements, tricks or times until backed out.
+// The Records menu (main menu result 16, popwarn.cpp): each pick runs its screen, then the menu shows again, on the
+// row last left (gRecordsMenuIndex, never reset); Back ends it.
 void HandleRecordsMenu(void) {
     MenuItem items[] = {
         MenuItem(RestoreRecordsMenuIndex),
@@ -89,8 +102,8 @@ void HandleRecordsMenu(void) {
 
 
 
-// A car icon in a records row: a menu state (__vt__10RecordIcon). Constructed and destroyed inline as the stack array
-// in the records screen.
+// The truck icon of a records row: a custom control (__vt__10RecordIcon) for ep_records.lyt's car_icon_1-5 widgets,
+// five on ShowEventRecordsMenu's stack. frname.cpp includes its own copy.
 #include "game/recordicon.h"
 
 // One high score row: score, grade and time text.
@@ -104,8 +117,8 @@ struct ScoreRow {
 
 
 
-// The event records screen ("ep_records.lyt"): the five best scores of one event and difficulty with
-// their grades, times and cars, the event's best time and its location.
+// The event records box (ep_records.lyt; A on evpath.cpp's event screen or chalpath.cpp's Challenge map): the
+// profile's 5 best rows for one event and tier, with grades, times and trucks, the event's best time and location.
 
 void ShowEventRecordsMenu(int event, int difficulty) {
     CarIconTable::Acquire();
@@ -116,7 +129,8 @@ void ShowEventRecordsMenu(int event, int difficulty) {
         icons[k].icons = set;
         icons[k].visible = 0;
     }
-    // Load the top 5 high-score rows (score, grade, time, and vehicle icon) for this event and difficulty.
+    // The top 5 high-score rows (score, grade, time and truck icon) for this event and tier; a missing row shows "-"
+    // (its time Locale:EMPTY_TIME_STRING, a dash) and no icon.
     for (int i = 0; i < 5; i++) {
         SafeStrCopy(rows[i].score, "-", 20);
         rows[i].grade = "-";
@@ -134,7 +148,8 @@ void ShowEventRecordsMenu(int event, int difficulty) {
         }
         FormatTime(rows[i].time, 20, 3, time);
     }
-    // Format the track location header and event best-time string, then show the ep_records.lyt modal dialog.
+    // "track - event" (+ 1 skips the localized name's leading control byte), the time column's head (TIME for an Excite
+    // event, else XTRA TIME) and the best time (Excite lowest, else highest: stats.cpp), then the modal dialog.
     EventInfo* e = GetEvent(event);
     const char* track;
     if (e->node->Has("track")) {
@@ -184,6 +199,7 @@ void ShowEventRecordsMenu(int event, int difficulty) {
         sMenuEnd,
     };
     MenuDesc desc = {"ep_records.lyt", items, NULL, 0, 0};
+    // Hides the calling screen's button prompts (group 31) while the box shows.
     Window* active = GetActiveWidgetWindow();
     if (active) {
         UIHideGroup(kUIGroupBehindPopup);
@@ -199,7 +215,8 @@ void ShowEventRecordsMenu(int event, int difficulty) {
 }
 
 
-// The chosen car icon in a frame, the overlay tinted with the player's colour.
+// The row's truck icon: caricona.art picture `valid` (the saved _E switch, 0 or 1) 3 px left and 3 px down, 6 px
+// wider and taller, then the icon, its overlay in the saved paint, dimmed (DrawCarIcon).
 void RecordIcon::Draw(void) {
     if (!visible) {
         return;

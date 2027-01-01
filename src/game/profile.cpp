@@ -1,5 +1,19 @@
-// Player profile management: loading, saving, creating, deleting, and displaying profile slots
-// on memory card. Talks to: achieve, ident, mcsys, rmemcard, uiapi, locale.
+// The profile screen ("Choose a Profile", demoprofile.lyt): pick or create one of the 4 save slots (ident.cpp).
+// popwarn.cpp MenuDoDemo shows it after the title screen, and again after Back on the main menu or options Erase Data.
+// A slot holds a name and, kept per slot by their own modules in the one save file (loaded at boot): truck paint,
+// achievement totals, career save, high-score rows and stats, an options section (volumes, icon set), track music.
+// 1. On open (RefreshProfileSlotIcons): each slot has two buttons on one spot (groups 1-4 and 11-14). A slot whose 3
+//    Excite Race tiers and 2 Challenge paths have every event at S (eventpath.cpp "done") shows the second (styles.val
+//    style 230, barprofperf.art), else the first (style 23, bar5.art); label: name or "(Empty)"; cursor: current slot.
+// 2. A filled slot becomes current (IdentSelectSlot; modules switch to its data, the save is not read). Then main menu.
+// 3. An empty slot asks "Do you want to create a new profile here?"; Yes opens the name entry (nameent.cpp; its Back
+//    returns here); a name resets the slot's data, names it and saves. Then main menu. Back here: the title screen.
+// Unused: the name keyboard classes (SetupNameEntry has no caller; profile_name.lyt is not on the disc); this screen's
+// results 4-5 (no load or save widget); ShowProfileSelectionMenu and its users (main menu results 1-2, and main_2.lyt
+// has no new_game or load button); ShowSoundtrackMenu; the entrance movie (its switch is never set). Runs but shows
+// nothing: the slot icons (no icon_1-4 widget) and the exit movie on Back (see ProfileMenu::Show). profile.lyt and
+// profile_pop.lyt ship but are never loaded (not in main.dol). Talks to: popwarn (caller), ident, mcsys, nameent,
+// eventpath, achieve, uiapi, locale.
 #include "game/achieve.h"
 #include "game/mem.h"
 #include <stdio.h>
@@ -24,12 +38,12 @@
 #include "game/keycode.h"
 #include "game/eventpath.h"
 
-// Depth value used when drawing profile menu text.
+// Draw depth of the unused name keyboard's text (see top); its cursor quad is also 2 x this wide.
 const f32 kProfileTextDepth = 1;
 
 // Both states are file-local (unnamed namespace).
 namespace {
-// The name text being edited: text with a cursor, drawn in a font; active is set by the first edit or cursor move.
+// Unused: (see top) the keyboard's name text, with a cursor, drawn in font; active is set by the first edit or move.
 class ProfileTextState : public UICustomControl {
 public:
     // The unused profile keyboard's text control has no cleanup of its own.
@@ -44,9 +58,9 @@ public:
     GTextStyle font;
     bool active;
 };
-// An on-screen keyboard of 4 rows by 10 columns: digits then letters (the top row is !@#$%^&*() with the upper case
-// set), then '.' and space; the last two cells of the bottom row are BS (backspace) and OK. The name holds up to 16
-// characters.
+// Unused: (see top) an on-screen keyboard of 4 rows by 10 columns: digits then letters (the top row is !@#$%^&*() with
+// the upper case set), then '.' and space; the last two cells of the bottom row are BS (backspace) and OK. The name
+// holds up to 16 characters.
 class ProfileKeyboardState : public UICustomControl {
 public:
     virtual ~ProfileKeyboardState(void);
@@ -154,7 +168,7 @@ public:
     bool upper;
     // Copied by ToggleShift, never read.
     char shiftLabel[10];
-    // Unused profile keyboard. Toggles uppercase mode and copies the matching localized shift label.
+    // Unused: (see top) toggles uppercase mode and copies the matching localized shift label.
     void ToggleShift() {
         upper = !upper;
         const char* key = upper ? "UIKeyboard:SHIFT_UPPER" : "UIKeyboard:SHIFT_LOWER";
@@ -182,8 +196,9 @@ public:
     // Marks the first profile menu visit as an entry. The separate switch for playing the entry transition stays off.
     ProfileMenu() : entering(true) {}
 
-    // Runs DisplayProfileMenu's dialog, playing transition-in on first entry
-    // when enabled and transition-out (re-arming entering) on a -1 back result.
+    // Runs DisplayProfileMenu's dialog. No movie plays: the entrance needs gProfileMenuTransitionInEnabled (never
+    // set), and UIPlayVideo drops the exit on Back (-1, re-arming entering) while MenuDoDemo's movie is pushed, as it
+    // always is. No transin or transout movie ships either (video/ has credits, missing and uisingle only).
     int Show(MenuDesc& desc) {
         if (entering && gProfileMenuTransitionInEnabled) {
             UIPlayTransitionIn(desc.layout);
@@ -203,7 +218,7 @@ private:
 };
 
 
-// The name entry screen's setup (dead in the shipped build; only its strings remain).
+// Unused: (see top) the name keyboard's setup helpers, declared only; main.dol keeps just the strings passed to them.
 void* LoadNameLayout(const char* name);
 int LoadNameFont(const char* name);
 void* FindNameWidget(void* lyt, const char* name);
@@ -224,15 +239,13 @@ u8 gDemoProfileMenuShown;
 u8 gProfileMenuTransitionInEnabled;
 
 
-// Five-word menu item records for the profile screens.
-
-
+// Unused: only uioptions.cpp RunOptionsScreen calls it, and nothing calls that. Empty.
 void ShowSoundtrackMenu(void) {}
 
 // Empty destructor for the profile name keyboard that the shipped menus do not create.
 ProfileKeyboardState::~ProfileKeyboardState(void) {}
 
-// Unused (stripped by the linker): it constructs a keyboard state. Its body is invented.
+// Unused: (stripped by the linker) it constructs a keyboard state. Its body is invented.
 static void SetupNameEntry(int upper, const char* name, int len) {
     void* lyt = LoadNameLayout("profile_name.lyt");
     int font = LoadNameFont("uifnt.gtx");
@@ -242,8 +255,9 @@ static void SetupNameEntry(int upper, const char* name, int len) {
     new ProfileKeyboardState;
 }
 
-// Slot label and selection-icon refresh, 8024C464-8024C524. Fills the 4 slot names and icons of the profile menu:
-// icon 0 is an empty slot or not the current slot, 1 is the current slot not yet used, 2 is the current slot used.
+// Fills the profile screen's 4 slot names (or "(Empty)") and icons, which nothing shows (no icon_1-4 widget). Slot
+// states (ident.cpp): 0 empty; filled: 1 as last saved or loaded, 2 named or given new results since (only 2 is
+// IdentIsSlotUsed). The icon is the current slot's state, 0 for the others.
 void UpdateSlotLabels(void) {
     for (int slot = 0; slot < kIdentitySlotCount; slot++) {
         SafeSprintf(gProfileMenuSlotNames[slot], sizeof(gProfileMenuSlotNames[slot]), "%s", IdentGetSlotName(slot));
@@ -259,7 +273,7 @@ void UpdateSlotLabels(void) {
     }
 }
 
-// Loads the memory card data and refreshes the slot labels.
+// Unused: demoprofile.lyt has no load button (result 4). Would reload the save file and refresh the slot labels.
 int LoadProfileData(void) {
     MemCardSystemPrepare();
     MemCardSystemLoad();
@@ -267,14 +281,15 @@ int LoadProfileData(void) {
     return 0;
 }
 
-// Unused because demoprofile.lyt has no save button. Would request a save, refresh the slot labels and return zero.
+// Unused: demoprofile.lyt has no save button (result 5). Would request a save, refresh the slot labels and return 0.
 int SaveAndUpdateSlotLabels(void) {
     MemCardSystemSave();
     UpdateSlotLabels();
     return 0;
 }
 
-// Selects a slot; an empty slot first asks for a name (cancelling returns 0) and then is cleared, named and saved.
+// Makes the slot current and returns 1 (a filled one also sets gSelectedSlotName, never read); an empty one first
+// asks for a name (Back returns 0: the screen shows again), then is cleared, named and saved (MemCardSystemSave).
 int SelectOrCreateProfileSlot(int slot) {
     if (IdentIsSlotEmpty(slot)) {
         char name[18] = {0};
@@ -294,8 +309,8 @@ int SelectOrCreateProfileSlot(int slot) {
     return 1;
 }
 
-// For each slot hides layout group slot + 1 when its 3 career paths and 2 challenge paths are all done, else group
-// slot + 11, and sets the current slot's menu index to (slot << 1) + that flag.
+// For each slot hides group slot + 1 when its 3 career paths and 2 challenge paths are done (every event at S), else
+// its twin, group slot + 11; then menu index (slot << 1) + that flag, for the current slot (twins share one spot).
 void RefreshProfileSlotIcons(void) {
     int current = IdentGetCurrentSlot();
     
@@ -310,13 +325,13 @@ void RefreshProfileSlotIcons(void) {
 }
 
 
-// Accepts a nonempty profile slot immediately. For an empty slot, returns the result of the creation prompt.
+// Accepts a filled slot at once; an empty one asks "Create Profile" Yes/No (starts on Yes) and is accepted on Yes.
 int ValidateProfileCreation(int slot) {
     return !IdentIsSlotEmpty(slot) || ShowYesNoDialogWithPoll(GetLocalizedString("Profile:TITLE"),
                                                               GetLocalizedString("Profile:CONFIRM_CREATE"), 0);
 }
 
-// The demo profile screen: select or create a slot, or load (4) or save (5); returns 1 unless cancelled.
+// The profile screen (see top): loops until a slot is current (returns 1) or Back (0). Load (4), save (5): never.
 int DisplayProfileMenu(void) {
     MenuItem items[] = {
         MenuItem(RefreshProfileSlotIcons),
@@ -365,8 +380,8 @@ int DisplayProfileMenu(void) {
 
 u8 gProfileSlotAvailable[8];
 
-// Fills the slot names and info text (AchievementsGetForSlot(0, slot), a category 0 value) for the profile selection
-// menu, and which slots can be picked (empty ones only if emptyAvailable).
+// Unused: (see top) would fill the selection menu's labels ("???": no US text for PlayerName:N or :EMPTY), info texts
+// (lifetime score, achievement category 0; no info widget) and which slots can be picked (empty: if emptyAvailable).
 void InitializePlayerProfiles(int emptyAvailable) {
     for (int slot = 0; slot < 4; slot++) {
         char* name = gProfileSelectSlotNames[slot];
@@ -387,8 +402,8 @@ void InitializePlayerProfiles(int emptyAvailable) {
     }
 }
 
-// Disables menu groups 1 to kIdentitySlotCount for unavailable profile
-// slots and highlights the active identity slot.
+// Unused: (see top) would disable groups 1-4 for slots that can't be picked and set menu index = the current slot,
+// which with two buttons a slot (the twins) lands on slot current / 2, rounded down.
 void InitProfileSlotMenu(void) {
     u8* available = gProfileSlotAvailable;
     for (int i = 0; i < kIdentitySlotCount; i++, available++) {
@@ -399,8 +414,8 @@ void InitProfileSlotMenu(void) {
     UISetMenuIndex(IdentGetCurrentSlot());
 }
 
-// Shows the profile selection menu; confirm is called when a slot is chosen. Returns 0 if cancelled; otherwise 1,
-// with the dialog's result in *slot (if given): 0 to 3 for a slot, or 4 and 5 for the load and save items.
+// Unused: (see top) would show demoprofile.lyt with confirm called on a slot press; returns 0 on Back, else 1 with
+// the result in *slot (if given): 0 to 3, the slot (the layout has no load or save button, so 4 and 5 never come).
 int ShowProfileSelectionMenu(int* slot, int (*confirm)(int), int create) {
     MenuItem items[] = {
         MenuItem(InitProfileSlotMenu),
@@ -430,26 +445,27 @@ int ShowProfileSelectionMenu(int* slot, int (*confirm)(int), int create) {
     return 1;
 }
 
-// An empty slot is accepted at once; a used one asks for confirmation.
+// Unused: (see top) an empty slot is accepted at once; a filled one asks for confirmation.
 int ValidateProfileOverwrite(int slot) {
     if (IdentIsSlotEmpty(slot)) return 1;
     const char* message = "Do you really want overwrite this profile?";
     return ShowYesNoDialogWithPoll("Create Profile", message, 0);
 }
 
-// The main menu lacks new_game. This would allow empty slots and ask before overwriting an occupied profile.
+// Unused: main_2.lyt has no new_game button (result 1). Would allow empty slots and ask before overwriting filled ones.
 int SelectProfileToOverwrite(int* slot) { return ShowProfileSelectionMenu(slot, ValidateProfileOverwrite, 1); }
-// Unused load menu. An empty slot would disable its button in groups 1-4 but leave its twin in groups 11-14 enabled.
+// Unused: main_2.lyt has no load button (result 2). An empty slot would disable its button in groups 1-4 but leave
+// its twin in groups 11-14 enabled.
 int SelectProfileToLoad(int* slot) { return ShowProfileSelectionMenu(slot, 0, 0); }
 
-// Sets the unread gDemoProfileMenuShown flag and returns the DisplayProfileMenu result.
+// MenuDoDemo's profile screen: sets the never-read gDemoProfileMenuShown and returns DisplayProfileMenu's result.
 int RunDemoProfileMenu(void) {
     gDemoProfileMenuShown = 1;
     return DisplayProfileMenu();
 }
 
-// Picks a slot to overwrite, then clears it, gives it the default name and saves to the memory card if one is
-// present.
+// Unused: (main menu result 1, see top) would pick a slot to overwrite, then clear it, give it the default name and
+// save (IsMemCardPresent is always 1).
 void InitializeProfileSlot(void) {
     int slot;
     if (SelectProfileToOverwrite(&slot)) {
@@ -462,7 +478,7 @@ void InitializeProfileSlot(void) {
     }
 }
 
-// Asks for a profile and makes it the current slot; nothing is read from the memory card.
+// Unused: (main menu result 2, see top) would ask for a profile and make it current; nothing is read from the save.
 void SelectAndLoadProfile(void) {
     int slot;
     if (SelectProfileToLoad(&slot)) {

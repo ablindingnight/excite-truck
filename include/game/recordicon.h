@@ -1,6 +1,7 @@
 #ifndef GAME_RECORDICON_H
 #define GAME_RECORDICON_H
-// Vehicle icon preview widget for time-record screens (used by frname and recscreen).
+// The truck icon of a record row, a layout Custom control: Best Stunts (frname.cpp) and an event's records box
+// (recscreen.cpp). The Best Times screen has its own (carpick.cpp CarIconWidget).
 #include "game/common.h"
 #include "game/caricontable.h"
 #include "game/gart.h"
@@ -10,7 +11,7 @@
 
 // Each unit that includes this gets its own copy (frname and recscreen each have one).
 namespace {
-// RecordLine and ShowEventRecordsMenu use this control to draw a car icon in the chosen color when visible.
+// RecordLine (frname.cpp) and ShowEventRecordsMenu use this control to draw a record's truck in its saved paint.
 class RecordIcon : public UICustomControl {
 public:
     // Starts hidden with no icon table and looks up caricona.art.
@@ -25,11 +26,11 @@ public:
 
     // Car icon table used to find a chassis and then draw the matching entry. The screen supplies it before use.
     CarIconTable* icons;  // offset 0x18
-    // Chassis lookup index used by both record displays to select the foreground car image when visible.
+    // The record's entry in icons: Find of its truck's chassis (an _E finds its "_e" entry).
     s32 icon;         // offset 0x1C
-    // Both record screens skip drawing the car icon until a record has been selected for display.
+    // 0: Draw draws nothing (an empty row). Both screens set it to 1 once the row has a record.
     u8 visible;       // offset 0x20
-    // Vehicle palette entry selected by the saved color index. It tints the foreground car after the background draw.
+    // The truck's colors[] entry for the saved paint index. It tints the car overlay after the frame is drawn.
     u32 color;        // offset 0x24
     // Holds caricona.art until destruction. Its background rectangle is six pixels larger than the car on each axis.
     gArtSet* art;          // offset 0x28
@@ -38,7 +39,8 @@ public:
 
 // Apply the saved vehicle/color choice without copying it.
 extern "C" {
-// Sets the record icon from the chosen chassis and color and copies the extreme flag into valid.
+// Sets the icon from a saved choice (stats.cpp PackChoice): the truck raced, its VehicleColor trim paint index and
+// _E switch (into valid). A Challenge race uses body paint, so its rows show trim (see recscreen.cpp's top).
 static inline void ConfigureRecordChoice(RecordIcon* icon, const VehicleChoice& c) {
     int color = c.color;
     icon->valid = c.extreme;

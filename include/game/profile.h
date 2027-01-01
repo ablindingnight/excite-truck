@@ -1,6 +1,7 @@
 #ifndef GAME_PROFILE_H
 #define GAME_PROFILE_H
-// profile.cpp's functions that other files call, as it defines them.
+// profile.cpp's functions that other files call (popwarn.cpp MenuDoDemo, uioptions.cpp), as it defines them. Only
+// RunDemoProfileMenu runs in the US game; the other three never run (see profile.cpp's top).
 #include "game/common.h"
 
 void InitializeProfileSlot(void);
