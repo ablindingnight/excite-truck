@@ -1,6 +1,14 @@
-// Car rivals: when enabled, each racing car looks through the other cars of the current race and picks
-// the one it rates lowest in its registry map; past a threshold the pair is reported (to a hook that is
-// empty in the shipped game). The unit's other data is unreferenced here (its users were stripped).
+// Checks whether driver rivalries are enabled. The answer is always no.
+// Rival gems never appear above trucks. Each player keeps separate driving settings.
+// During truck setup the game looks for a damage record by vehicle number. With rivalries off,
+// the truck ignores any record it finds and leaves the recorded damage unchanged.
+// Runs but does nothing: race setup asks the game to choose rivals, but rivalries are off
+// and the separate list of trucks for rival selection stays empty.
+// Unused: given a list of trucks with registered drivers and rivalries switched on, the game would
+// compare each driver's ratings of the opponents. Missing ratings would count as zero.
+// For each driver the game would pick the first opponent in the list with the lowest rating.
+// Only a rating above the cutoff would lead to a proposed pairing. The game would ignore that proposal.
+// Talks to: world, carreg, subtask, cartags, carbody, physdriver, aiskill, overlay, racing, setmenu.
 #include "game/common.h"
 #include "game/carrival.h"
 #include "game/moduletag.h"
@@ -14,8 +22,7 @@
 // Stripped from the game. Its delete[] is why RegTable's weak destructor sits here, at the start of the unit.
 void fn_RegTableUser(RegTable* t) { delete[] t; }
 
-// One car of the race setup (8 of them from 0x20): world.cpp's CarDef (0x78), not the 0x25F8 car of
-// carelem/cargear.
+// Unused: this separate race setup would hold the trucks to compare for rivalries.
 struct RivalRace {
     u8 pad0[0xC];
     // Unused. Rivals stay disabled and no code populates this setup, so AssignRivalCars never pairs drivers.
@@ -32,11 +39,13 @@ u8 gRivalsEnabled;   // rivals enabled
 s32 gRivalRatingThreshold;  // rating threshold
 u8 gInterludeOption;
 
-// Always false. Rival tags stay off and cars discard the saved state block found during setup.
+// Always answers no. The game skips rival gems and ignores the separate damage record during truck setup.
 int AreRivalsEnabled(void) { return gRivalsEnabled; }
 
-// With gRivalsEnabled, finds for each car of gRivalRace.setup the other car whose driver its driver's reg entry
-// rates lowest, and passes the pair to SetCarRival (empty) when that rating is above gRivalRatingThreshold.
+// Runs but does nothing: rivalries are off and the rival truck list is empty.
+// Unused: with rivalries on and registered drivers in the list, the game would propose the
+// opponent each driver rated lowest, taking the first in a tie. That lowest rating would have to
+// exceed the cutoff. The game would ignore the proposed pair.
 void AssignRivalCars(void) {
     if (gRivalsEnabled) {
         for (int i = 0; i < gRivalRace.setup.cars.count; i++) {

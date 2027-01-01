@@ -1,5 +1,11 @@
-// Tuning menu: the garage screen's sliders for a car's handling scales.
-// Main function: ShowCarTuneMenu (mass, mass moment, power...). Talks to: carsetup, opsound; called from garage.
+// Unused: this garage menu would let the player tune a truck. The truck selection screen never opens it.
+// The game would build nine sliders. One would adjust maximum engine power and maximum torque together.
+// The others would adjust mass, resistance to rotation, final drive ratio, spring stiffness,
+// compression damping, rebound damping, grip and slip.
+// Each setting would range from 25% to 175% of the value loaded for the truck, in steps of five
+// percentage points. In the shipped game all nine settings stay at 100%, so this menu leaves the
+// loaded values unchanged. Other adjustments to the truck still apply.
+// Talks to: garage, carsetup, uiapi, autolyt, widgets.
 #include "game/common.h"
 #include "game/carsetup.h"
 #include "game/moduletag.h"
@@ -9,8 +15,8 @@
 
 
 
-// Shows the "$garage.lyt" dialog for the chassis's tweak multipliers: mass, mass_moment, power, gear_ratio, spring,
-// bump, rebound, grip and slip, each a slider from 0.25 to 1.75 followed by a type 2 item on steps (30).
+// Unused: the game would build the tuning menu for the selected chassis. Each slider would change
+// its setting immediately. Back and OK would both close the menu and leave those changes in memory.
 void ShowCarTuneMenu(const char* chassis) {
     TweakMul* t = FindOrAddTweakMultiplier(chassis);
     int steps = 30;

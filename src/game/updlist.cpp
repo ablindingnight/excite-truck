@@ -1,7 +1,10 @@
-// Updatable registry: objects register themselves in a fixed list and get their
-// per-frame hooks called in registration order.
-// RegisterUpdatable / UpdateUpdatables; phystask runs them. Users include carelem, crashmode, drawlist
-// and pathman.
+// Sets the order of four jobs in race physics. On each unpaused step, after updating the truck bodies,
+// the game calculates engine torque, handles gear changes, checks damaged trucks for recovery and
+// updates scenery that follows paths, in that order. A scenery object moves along its path only while active.
+// Race setup empties the list and adds the four jobs in that order. The game uses the same order
+// to prepare the jobs, reset them and stop them. Restarting race physics keeps the list.
+// Final cleanup removes the jobs one at a time from the end of the list, starting with scenery.
+// Talks to: phystask, carbody, drawlist, carelem, cargear, crashmode, pathman.
 #include "game/common.h"
 #include "game/updlist.h"
 #include "game/moduletag.h"

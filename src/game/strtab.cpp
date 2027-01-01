@@ -1,6 +1,11 @@
-// String tables: 'STAB' resources holding fixed-stride rows of strings in up to 16 columns, byte-swapped on first
-// load. The only user, gart, reads columns 0-5 of each row as a picture's coordinates and size.
-// Main functions: LoadStringTable, ReleaseStringTable. Called from: gart.
+// Reads the .tab files that give each picture's position on a sheet of artwork and its default size on screen.
+// Each table uses rows of equal length with room in the header for the positions of up to 16 columns.
+// The first time the game reads a new copy in memory, it reverses the byte order of each number
+// in the header and leaves the text unchanged.
+// Each row describes one picture. The game reads a number from the start of each of six text columns.
+// The first two pairs give opposite corners on the sheet. The last two numbers give the picture's
+// width and height on screen. After reading all the pictures the game releases the table.
+// Talks to: gart, res.
 #include "game/common.h"
 #include "game/res.h"
 #include "game/log.h"

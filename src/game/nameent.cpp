@@ -1,7 +1,12 @@
-// Name entry: the on-screen keyboard menu that asks for a player name and fills the caller's buffer
-// (RunNameEntryMenu stores nothing). Its one live caller, the profile screen, makes the result a new slot's name
-// (profile.cpp). EditDefaultPlayerName, which would store it as the slot's default name, is unused.
-// Layout "namenter.lyt". Talks to: keyboard, ident, opsound.
+// Opens the on-screen keyboard when the player chooses an empty profile. A name can have up to ten characters.
+// With the keyboard selected, Back erases one character at a time. Pressing Back with the name empty
+// cancels entry and leaves the profile empty.
+// DONE accepts a nonempty name. The profile screen then selects the empty profile, clears its data,
+// sets the new name and tries to save.
+// Runs but does nothing: the game checks whether to show a wireless privacy warning, but the Wii Remotes
+// never report the condition that would trigger it.
+// Unused: a separate menu would edit a default player name. The game's Options screen never opens that menu.
+// Talks to: profile, keyboard, uiapi, mcstatus_runtime, ident, mcsys.
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
@@ -29,7 +34,7 @@ enum NameEntryGroup { kNameGroupBack = 12 };
 
 NameChooser* gNameChooserPtr;
 
-// Ends the dialog with result -2 once the name chooser is done.
+// Close the keyboard once the player chooses DONE with a nonempty name.
 int CheckIfDone(int* result) {
     if (gNameChooserPtr->IsDone()) {
         *result = -2;
@@ -38,8 +43,8 @@ int CheckIfDone(int* result) {
     return 0;
 }
 
-// Hides layout group 12, shows the wireless warning (a dialog only when a controller reports it), hides group 31 and
-// shows group 12 again.
+// Hide the Back label while checking for the wireless privacy warning, then show the label again.
+// The game also tries to hide items behind a popup, but this layout has no such items.
 void ShowNameEntryWarning(void) {
     UIHideGroup(kNameGroupBack);
     ShowWirelessWarning();
@@ -47,8 +52,8 @@ void ShowNameEntryWarning(void) {
     UIShowGroup(kNameGroupBack);
 }
 
-// Runs the keyboard dialog (namenter.lyt) on name, after appending a '_' to it; returns whether the dialog ended with
-// anything but -1.
+// Add an underscore as the cursor and let the player edit the name. Report whether the player accepted
+// the name. The profile screen handles saving.
 int RunNameEntryMenu(char* name, int maxLen) {
     strcat(name, "_");
     gNameChooserPtr = new ("name_chooser") NameChooser(name, maxLen);
@@ -72,9 +77,9 @@ int RunNameEntryMenu(char* name, int maxLen) {
     return ok;
 }
 
-// Unused: only uioptions.cpp RunOptionsScreen calls it, and nothing calls that. Edits the slot's default name with
-// room for 19 characters, starting empty when the current one contains Player-, Guest or Driver-; stores the result
-// when it changed and is not empty.
+// Unused: the old options menu would start with the default name unless it contained "Player-",
+// "Guest" or "Driver-" anywhere. In those cases the keyboard would start empty.
+// Confirming a different, nonempty name would replace the default.
 void EditDefaultPlayerName(int slot) {
     char name[32];
     strcpy(name, IdentGetDefaultName(slot));
