@@ -1,7 +1,16 @@
-// Racing line resource manager: loads the event's centre line ("<line_basename>track.ild")
-// and either a single ghost line or a "racingline_set" of lines with per-car switching between them, inside
-// "legal_transition_regions", every min_change_t..max_change_t seconds.
-// Talks to: idealres, idealline, arenabnd, random.
+// The centre line tracks race progress. A second follower follows the racing line picked here for each car.
+// The world loads one centre line (<line_basename>track.ild). Racing lines try .ili, then ghostcar.res .il0.
+// Success maps that line onto the centre line. If both lookups fail, the loader requests the centre file again.
+// Excite Race, Versus, Tutorial and Challenge's Ring use racingline_set. Gate and Crush share one racing line
+// among all cars. Gate names it with ghostline_basename and Crush uses line_basename.
+// Reset gives slot i line i modulo the set size. After grid setup, explicit left or right tags can replace that
+// pick. Untagged lines do not match either side. While time to the green flag message is positive, LineFor
+// returns car 0's pick even when it updates another car's choice.
+// A set schedules a random check 2000 to 4000 seconds ahead. A due check can pick the same line again.
+// Unused: restricting these checks to legal_transition_regions. The sets leave that list empty.
+// Orbit can request a switch separately. That pick steps past a repeat, wrapping even in a one-line set.
+// Attaching to the nearest line and switching both renew the timer. World shutdown frees both sources.
+// Talks to: world, idealline, idealres, deity, orbit, aicar, random.
 #include "game/racesetup.h"
 #include "game/arenabnd.h"
 #include "game/world.h"
@@ -173,8 +182,8 @@ public:
         }
         return l;
     }
-    // LineFor picks again when the car is due and in the region. Outside it the deadline moves
-    // one second later. Before the green flag the result always comes from car 0.
+    // When due, pick again, possibly the same line. Unused: delaying a check by one second outside the regions.
+    // A positive time to the green flag message makes the caller see car 0's line.
     virtual IdealLineRes* Get(int car) {
         CarLine* c = &cars[car];
         f32 now = gPhysicsTime;
@@ -200,8 +209,7 @@ public:
         IdealLineRes* l = PickLine(cars[car].line);
         StoreLine(car, l, now);
     }
-    // For a set of racing lines, RacingLines::Snap picks the closest point in
-    // the XZ plane and records its line and the current physics time for the car.
+    // Choose the line whose nearest point is closest in XZ and renew the car's deadline from physics time.
     virtual void Snap(int car, const f32* pos) {
         V2 p;
         f32 best;
@@ -254,8 +262,7 @@ public:
         }
     }
 
-    // Allows a line pick when the car's XZ position lies in any region.
-    // An empty region list allows every position.
+    // The empty list allows a pick anywhere. Unused: testing the car's XZ position against region boundaries.
     int InRegion(CarBody* race_car) {
         int i;
         for (i = 0; i < regions.count; i++) {
@@ -270,12 +277,12 @@ public:
 
     // The racing line set's line1, line2, ...
     FixedSimpleArray<LineEntry, 16> lines;  // offset 0x4
-    // "legal_transition_regions": a car changes line only inside one; no shipped data has one, so anywhere.
+    // Unused: no set supplies legal_transition_regions. Only the timer check asks about them.
     FixedSimpleArray<Bound*, 16> regions;  // offset 0x90
-    // "min_change_t" (default 15) and "max_change_t" (60): seconds between a car's line changes.
+    // Seconds until the next automatic check. The tables override 15 and 60 with 2000 and 4000.
     f32 minT;                        // offset 0xDC
     f32 maxT;                        // offset 0xE0
-    // Each car's line and the race time of its next change.
+    // Each car's line and the physics time of its next check.
     CarLine cars[kRaceCarSlots];                 // offset 0xE4
 };
 }  // namespace
@@ -354,9 +361,8 @@ inline SingleLine::SingleLine(LineSource* center) {
     line = LoadRacingLine(node->GetString("ghostline_basename", node->GetString("line_basename", "")), center);
 }
 
-// Reads line1, line2, ... from the set (while there is room; at least line1 is required), each with its side from
-// line<N>_side ('r' is 1, 'l' is 0, else 2), then the legal_transition_regions and min_change_t and max_change_t
-// (defaults 15 and 60); prints a summary and resets.
+// Read consecutive lines starting at line1 (required). A side beginning with l or r can match the grid.
+// Read the check interval and reset the picks. Unused: loading transition regions.
 inline LineSet::LineSet(ValueNode* set, LineSource* center) {
     int i;
     const char* prefix = "line";

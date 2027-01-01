@@ -1,12 +1,9 @@
 #ifndef GAME_SOUND_H
 #define GAME_SOUND_H
-// A device sound: one voice a Mixer creates (mixer.cpp's NullSound, voicesnd's VoiceSound). sound.cpp's game
-// sounds drive one through this interface. Rebind moves the voice to another sample
-// (VoiceSound's "voicesnd: Can't rebind to %s"). The defaults are written here: each file that calls one gets a copy.
-//
-// A game sound (sound.cpp): the named, class-filtered sound the game code holds, driving a device Sound each frame
-// from its pitch/volume/flags. Sound2D adds pan and depth, Sound3D a position and velocity heard from the
-// listeners. The inline helpers are the game units' own requests (set a flag, the sound manager acts on it).
+// Sound is the device interface. VoiceSound in voicesnd.cpp manages the sample and voice handles. Rebind
+// can replace the first stream and sample entry while leaving the second stream and duration alone.
+// GameSound holds requests for soundmgr.cpp to process. Sound2D adds pan and depth. SoundDash checks the
+// listener's car. Sound3D mixes a source position and velocity against the camera listeners (sound.cpp).
 #include "game/common.h"
 
 // Mixer voice interface stored in GameSound::dev. Provides playback, pause,

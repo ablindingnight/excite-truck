@@ -1,7 +1,9 @@
-// Memory card dialogs ("mem3line.lyt", "msaving.lyt"): the saving spinner, the
-// three-line status/error box and the yes/no prompts shown around memory card access.
-// Prompts cover out of room, corrupt, not found and the like.
-// Talks to: kernel, uitable, opsound.
+// Unused: the old memory card dialogs. At startup app.cpp passes eight functions here to rmemcard.cpp.
+// The setters run but do nothing, so the saving spinner, status messages and prompts never open.
+// Neither msaving.lyt nor mem3line.lyt ships. Even the card presence check always reports a card.
+// For Wii save errors see ShowNandDialog in rmemcard.cpp and the host installed by mcstatus.cpp.
+// Both use the types in mcdialog.h.
+// Talks to: app, rmemcard, mcstatus, uiapi, uitable, kernel.
 #include "game/mcdialog.h"
 #include "game/mem.h"
 #include "game/common.h"
@@ -36,7 +38,7 @@ void (*gMemCardDialogPoll)(void);  // called every poll
 u8 gMemCardRemoved;          // the card was removed
 s32 gMemCardStatusCloseTime;         // when the status box closes
 
-// Unused legacy card dialogs share the mem3line.lyt layout name. Their callback setters do nothing.
+// Unused: the legacy prompts would request this missing layout.
 const char* GetMemoryLayoutFile(void) { return "mem3line.lyt"; }
 
 void saving_dialog_exit(struct Window*);
@@ -50,8 +52,7 @@ int ConfirmDontEverSave(int);
 
 #include "game/menucaption.h"
 
-// Runs the msaving.lyt saving dialog titled task->Title(): from 1000 ms on it steps task until Done, and closes once
-// Done and 1500 ms after it opened. AppInit passes it to a setter that keeps nothing.
+// Unused: would build a list of 14 saving labels for msaving.lyt and set both deadlines before opening it.
 void InitializeSaveMenu(CardTask* task) {
     s32 now = GetMilliseconds();
     gSaveSpinnerTask = task;
@@ -90,9 +91,8 @@ enum MemCardStatus {
     kMcChecking = 10     // "Checking..."
 };
 
-// The memory card status callback: shows mem3line.lyt with a title and three lines for status (error statuses add an
-// explanation, an unknown one asks for another card), lights the circles for the stage, and runs the box until 100 ms
-// have passed (IsMemCardMessageDone).
+// Unused: would set up a title, status lines and three progress circles in mem3line.lyt. It sets a deadline
+// 100 ms ahead, then opens the dialog, and the dialog's poll closes it once that time has passed.
 void ShowMemCardStatus(int status) {
     char title[32] = {0};
     char line1[128] = {0};
@@ -220,8 +220,7 @@ void ShowMemCardStatus(int status) {
     }
 }
 
-// The memory card status dialog shows or hides groups 1 through 3
-// according to the three spinner flags.
+// Unused: would show or hide groups 1 to 3 according to the spinner flags.
 void UpdateMemDialogLines(void) {
     for (int i = 0; i < 3; i++) {
         if (gSaveSpinnerLit[i]) {
@@ -232,11 +231,10 @@ void UpdateMemDialogLines(void) {
     }
 }
 
-// Unused status poll. Returns true strictly after the 100 ms deadline without writing a result.
+// Unused: would close strictly after the status deadline without writing a result.
 int IsMemCardMessageDone(int* result) { return gMemCardStatusCloseTime < GetMilliseconds(); }
 
-// Shows the mem3line.lyt box "Settings are corrupt" with "A - Continue"; kKeyEnter closes it, as does
-// PollMemCardReinserted once the card is removed and back. AppInit passes it to a setter that keeps nothing.
+// Unused: the settings warning would accept Enter. The reinsertion poll cannot detect removal.
 void ShowSettingsCorruptDialog(void) {
     const char* tTitle = "Settings are corrupt";
     const char* tLine1 = "Unable to load settings.";
@@ -265,8 +263,7 @@ void ShowSettingsCorruptDialog(void) {
     UIDoMappedDialog(&desc, kUICentred, kUICentred, 1);
 }
 
-// Shows the "Out of Room" box (its text names an Xbox); returns 1 for kKeyEnter or a card put back, 0 for kKeyEscape.
-// AppInit passes it to a setter that keeps nothing.
+// Unused: the space warning would return 1 on Enter and 0 on Escape. Reinsertion cannot close it.
 int ShowOutOfRoomDialog(void) {
     const char* outOfRoom = "Out of Room";
     const char* notEnough = "Your Xbox does not have enough";
@@ -296,8 +293,7 @@ int ShowOutOfRoomDialog(void) {
     return UIDoMappedDialog(&desc, kUICentred, kUICentred, 1) == kUIDialogOk;
 }
 
-// Shows one memory card dialog: title, up to five text lines and the right (accept) and left (cancel) button
-// texts. Returns 1 for kKeyEnter, or 0 for kKeyEscape once ConfirmDontEverSave gets a yes.
+// Unused: would bind Enter to accept and ask for confirmation before accepting Escape.
 static inline int ShowCardPrompt(const char* title, const char* line1, const char* line2, const char* line3,
                                  const char* line4, const char* line5, const char* accept, const char* cancel) {
     MenuItem items[] = {
@@ -319,8 +315,7 @@ static inline int ShowCardPrompt(const char* title, const char* line1, const cha
     return UIDoMappedDialog(&desc, kUICentred, kUICentred, 1) == kUIDialogOk;
 }
 
-// Asks whether to format the memory card; returns 1 for kKeyEnter, or 0 for kKeyEscape once ConfirmDontEverSave gets a
-// yes. AppInit passes it to a setter that keeps nothing.
+// Unused: would offer to format the memory card or skip saving.
 int ShowFormatMemCardDialog(void) {
     const char* tTitle = "Format";
     const char* tLine1 = "Format your memory card  ?";
@@ -333,8 +328,7 @@ int ShowFormatMemCardDialog(void) {
     return ShowCardPrompt(tTitle, tLine1, b2, tLine3, b4, b5, tR, tL);
 }
 
-// Shows "Memory Card Not Found" (RETRY / DON'T SAVE); returns 1 when kKeyEnter or PollMemCardInserted closes it with
-// -2; kKeyEscape needs a yes to ConfirmDontEverSave. AppInit passes it to a setter that keeps nothing.
+// Unused: the missing-card prompt would immediately see a card on its first poll.
 int ShowMemoryCardNotFoundDialog(void) {
     const char* notFound = "Memory Card Not Found";
     const char* insertCard = "Please insert a memory card";
@@ -363,8 +357,7 @@ int ShowMemoryCardNotFoundDialog(void) {
     return UIDoMappedDialog(&desc, kUICentred, kUICentred, 1) == kUIDialogOk;
 }
 
-// Asks whether to save to the memory card ("Save Here?"); returns 1 for kKeyEnter, or 0 for kKeyEscape once
-// ConfirmDontEverSave gets a yes. AppInit passes it to a setter that keeps nothing.
+// Unused: would ask to save to the card in slot 1.
 int ShowSaveToCardPrompt(void) {
     const char* save = "Save Here?";
     const char* askSave = "Do you wish to save your game";
@@ -377,8 +370,7 @@ int ShowSaveToCardPrompt(void) {
     return ShowCardPrompt(save, askSave, toCard, slot1, blank, blank2, yes, dontSave);
 }
 
-// Asks whether to overwrite the saved game ("Overwrite Old Game?"); returns 1 for kKeyEnter, or 0 for kKeyEscape once
-// ConfirmDontEverSave gets a yes. AppInit passes it to a setter that keeps nothing.
+// Unused: would ask before overwriting a saved game.
 int ShowOverwriteSaveDialog(void) {
     const char* overwrite = "Overwrite Old Game?";
     const char* savedGame = "There is a saved game on this memory";
@@ -391,14 +383,14 @@ int ShowOverwriteSaveDialog(void) {
     return ShowCardPrompt(overwrite, savedGame, willOverwrite, previous, blank, blank2, saveText, dontSave);
 }
 
-// Unused save menu exit hook. Ignores the window and leaves list cleanup to InitializeSaveMenu.
+// Unused: empty saving dialog exit hook. InitializeSaveMenu would delete the list.
 void saving_dialog_exit(struct Window*) {}
 
-// Unused save menu entry hook. InitializeSaveMenu sets the spinner deadline before opening the dialog.
+// Unused: empty saving dialog entry hook.
 void saving_dialog_enter(void) {}
 
-// Poll of InitializeSaveMenu's dialog: from gSaveSpinnerPollTime steps gSaveSpinnerTask until Done, then returns 1
-// (close) once past gSaveSpinnerCloseTime. result is left alone.
+// Unused: after 1000 ms, check Done before each Step. Once Done was seen, a later poll past the 1500 ms
+// deadline would return 1 without writing a result.
 int UpdateSavingDialog(int* result) {
     if (gMemCardDialogPoll) {
         gMemCardDialogPoll();
@@ -418,8 +410,7 @@ int UpdateSavingDialog(int* result) {
     return 0;
 }
 
-// Poll of ShowMemoryCardNotFoundDialog's box: closes it with kUIDialogOk while a card is present, which
-// IsMemCardPresent always reports.
+// Unused: would immediately return OK because IsMemCardPresent returns 1.
 int PollMemCardInserted(int* result) {
     if (IsMemCardPresent()) {
         *result = -2;
@@ -428,8 +419,7 @@ int PollMemCardInserted(int* result) {
     return 0;
 }
 
-// Poll of ShowSettingsCorruptDialog's and ShowOutOfRoomDialog's boxes: closes the box with kUIDialogOk once the card
-// has been seen missing (gMemCardRemoved) and is present again. IsMemCardPresent always returns 1, so it never does.
+// Unused: would need to observe removal before accepting reinsertion. The card always appears present.
 int PollMemCardReinserted(int* result) {
     if (gMemCardDialogPoll) {
         gMemCardDialogPoll();
@@ -445,15 +435,15 @@ int PollMemCardReinserted(int* result) {
     return 0;
 }
 
-// Stripped from ET; only its strings remain.
+// Unused: only the three image strings survive in the executable.
 void McDialogStrippedImages(void) {
     DebugPrint("*uibig.res/mc_check.img");
     DebugPrint("*uibig.res/mc_notfound.img");
     DebugPrint("*uibig.res/mc_full.img");
 }
 
-// Unused Escape callback for the legacy card prompts. Returns the confirmation dialog result with no poll.
+// Unused: the Escape callback would ask for confirmation without a poll.
 int ConfirmDontEverSave(int) { return ShowYesNoDialogWithPoll("Don't Ever Save", "Are you sure?", 0); }
 
-// Stripped from ET; only its string remains.
+// Unused: only the image error string survives in the executable.
 void McDialogStrippedImageError(void) { DebugPrint("mmemcard: image %s not found"); }

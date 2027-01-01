@@ -1,12 +1,17 @@
-// Sounds: starting and stopping the sound system, the game sound classes
-// (2D, 3D with distance, panning and doppler from the listeners, and the "dash" sounds heard only by
-// one player) and their state machine against the device sound, plus defaults of the Mixer and Sound
-// interfaces.
-// Classes: Sound2D, Sound3D, SoundDash.
-// Talks to: soundmgr, mixer, voicesnd, musicplr; used by every sound-making system.
-// CreateSound2D, Create3DSound and CreateSoundDash delete the new sound and
-// return NULL if its Sound pointer is null. CreateSound2DInPlace returns
-// NULL in that case without deleting the object.
+// The game's 2D, dashboard and 3D sounds. Startup creates the mixer and sound manager, and a successful start
+// also prepares the music buffers. Shutdown releases them in reverse order. A sound with a device joins the manager.
+// Play and Stop set requests. The manager calls Cull, sorts the classes and budgets voices, then calls
+// Step on every sound, even those marked for pause. Step processes requests but skips Update when paused.
+// Cull requires the playing flag. Only class 0 (UI) skips the volume threshold of 0.05 and only that
+// class competes for voices in primary-only mode. Sound2D sends pan and depth.
+// SoundDash also needs a listener watching its car. In Versus either listener can match. This test is
+// separate from the optional Wii Remote speaker mask.
+// Sound3D uses the strongest gain within range. If audible and playing, it mixes pan, depth and Doppler
+// pitch by inverse distance across all listeners over 0.1 units away, including those beyond that range.
+// Unused: device 3D. Both sound implementations report that they lack it.
+// The three allocating factories delete a sound without a device. In-place creation returns null on the same
+// failure and leaves the storage with the caller.
+// Talks to: soundmgr, mixer, voicesnd, musicplr, world, cammgr, phystask.
 #include "game/musicplr.h"
 #include "game/mem.h"
 #include <string.h>
@@ -77,13 +82,13 @@ void SetSoundPlayerCount(s32 n) { gSoundPlayerCount = n; }
 // Maps a sound routing slot to a car index. Setup fills the slots with -1 before assigning player cars.
 void SetSoundPlayerId(int i, s32 id) { gSoundPlayerIds[i] = id; }
 
-// Unused mixer slot with an empty default and an empty voice mixer override.
+// Unused: empty mixer slot with no caller.
 void Mixer::vf3C(void) {}
 
 // Asks the selected mixer to load race samples. The voice mixer reads sounds.val and loads racesnd.res.
 void LoadSoundSamples(const char* name) { GetMixerByIndex(GetCurrentMixerIndex())->LoadSamples(name); }
 
-// Unused single-sample cache hook. The default mixer method ignores the package and sample names.
+// Unused: single-sample cache slot. The default ignores both names.
 void Mixer::CacheSample(const char* package, const char* sample) {}
 
 // Passes the track package to the mixer even when the pre-race or post-race song triggered the load.
@@ -167,7 +172,7 @@ void GameSound::RouteToPlayer(s32 id, int on) {
     }
 }
 
-// A playing sound is active if its volume is above 0.05 (class 0 is always); an active sound then runs its PreUpdate.
+// A playing sound passes the first test at volume above 0.05 or in class 0. PreUpdate can still reject it.
 void GameSound::Cull(Listener* listeners, int n) {
     int music = cls == 0;
     int on = playing && (volume > 0.05f || music);
@@ -177,8 +182,10 @@ void GameSound::Cull(Listener* listeners, int n) {
     }
 }
 
-// Brings the device sound in step with the requested state (stop, pause, restart, start, resume) by the device state
-// it reports, passes on any event, and updates the sound unless paused.
+// For a playing voice, stop takes priority over pause, then restart. Restart clears its flag and stops
+// the voice. A stopped voice needs a start request, which debug flag 0x200 blocks outside class 0 (UI).
+// A paused voice is stopped or resumed once the pause request is gone. Skip the final Update when paused.
+// Unused: sending a pending event, since nothing sets one.
 void GameSound::Step(Listener* listeners, int n) {
     int state = dev->State();
     playing = 1;
@@ -290,8 +297,8 @@ static f32 Attenuation(const ValVec3* listener_offset, f32 radius) {
     return radius / MaxF(dist, radius);
 }
 
-// A sound is audible if any listener is within 200 plus its radius; its gain is the best
-// attenuated volume over the listeners.
+// Among listeners strictly inside 200 plus the radius, take the best attenuated volume, capped at 1.
+// With none in range, the sound is dropped and gets no voice this update.
 void Sound3D::PreUpdate(const Listener* listeners, int n) {
     audible = 0;
     gain = 0.0f;
@@ -311,8 +318,8 @@ void Sound3D::PreUpdate(const Listener* listeners, int n) {
     }
 }
 
-// With a device that does 3D it passes the velocity and position on. Otherwise it sets the gain and, from the
-// listeners mixed with weight 1 / distance, the pan, depth and a doppler pitch (using the constant 339.97).
+// If audible, send the gain from PreUpdate. While playing, mix direction and relative motion across
+// listeners farther than 0.1 units away, even those outside the gain test. Unused: the Set3D path.
 void Sound3D::Update(Listener* listeners, int n) {
     int i;
     if (audible) {
@@ -411,7 +418,7 @@ SoundDash::SoundDash(const char* name, int cls, s32 player, int on) : Sound2D(na
     RouteToPlayer(player, on);
 }
 
-// Stays active only if one of the listeners is the player it belongs to.
+// Keep the sound active if at least one listener targets this car. This does not select an output speaker.
 void SoundDash::PreUpdate(const Listener* listeners, int n) {
     heard = false;
     for (int i = 0; i < n; i++) {

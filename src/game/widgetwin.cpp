@@ -1,8 +1,15 @@
-// Widget windows ("WidgetWindow"): the table of up to 16 open menu windows,
-// the pointer position in 640x480 screen space and its button dispatch to the active window,
-// drawing every window with the pointer on top, and the modal run loop that fades a window in,
-// runs it until it reports a result and fades it out again.
-// RunWindow is the modal loop. Talks to: window, uianime, mrender, uidraw, eventq, keybd.
+// The modal loop behind the game's menu screens and dialogs. uiapi creates a window in the first free slot
+// of 16, calls RunWindow and deletes it afterwards. A nested dialog makes its own window active.
+// RunWindow saves the old window and animation state, opens the widgets and asks the window for fade times. Until
+// the opening fade is 65% done it throws away waiting keys. PollWindowInput checks for one key before the menu pad
+// update. The active window updates its widgets while the others tick their backgrounds. A dialog poll or a widget
+// can set the result. A frame that saw another RunWindow start skips its own render and save-error check. The run
+// counter only rises, even when a nested dialog has already returned. Closing plays the animation forward for the
+// back result (-1) and in reverse otherwise. After the fade and three more display frames, RunWindow closes the
+// widgets, restores the previous window and animation state and returns the result.
+// Unused: queued pointer input (eventq has no producer), cursor art, the two callback slots, the stripped
+// overlay and abort exits. Opening and restoring a window still update its pointer at (0, 0).
+// Talks to: uiapi, window, uianime, joy, eventq, keybd, rmemcard, mrender, uidraw.
 #include "game/gtime.h"
 #include "game/sysupdate.h"
 #include "game/rmemcard.h"
@@ -66,16 +73,15 @@ f32 gWidgetWindowFade;  // fade
 u8 gUiWindowOpened;
 u8 gSkipWindowCloseSound;
 
-// The game has 0.0f and the int-to-float bias before the other constants of DrawWindowCursor, so
-// this unused function used them here.
+// Unused: no caller. Would clamp a negative coordinate to zero.
 static f32 CursorCoord(int n) {
     if (n < 0) return 0.0f;
     return (f32)n;
 }
 
 
-// Takes the active window's cursor art, else gDefaultWindowCursor; when there is one, sets up a camera with
-// DegToRad(kDefaultFovDeg) and draws its frame 0 at (gPointerX - 320.0f, 240.0f - gPointerY).
+// Runs but does nothing. The default cursor stays null. The text input widget could supply an image,
+// but no layout selects it. The menu selection in window.cpp is separate.
 void DrawWindowCursor(void) {
     gArtSet* cursor = gActiveWindow ? gActiveWindow->GetCursor() : 0;
     if (cursor || gDefaultWindowCursor) {
@@ -113,9 +119,9 @@ void TickOpenWindows(int all) {
     }
 }
 
-// Calls PreDraw on every open window's visible widgets and runs gWindowDrawCallback, then clears the depth only
-// (ClearRenderScreen(2) leaves the colour) and draws each open window with the camera moved by its x and y; only the
-// active window gets the UI pulse, which is switched back on at the end.
+// PreDraw visits visible widgets, then the depth clear leaves the colour intact. Draw each window in slot order
+// with its own camera offset. Enable the pulse for the active one and restore it afterwards.
+// Unused: gWindowDrawCallback stays null.
 void RenderWidgetWindows(void) {
     for (int i = 0; i < 16; i++) {
         if (gOpenWindows[i]) {
@@ -148,9 +154,8 @@ void RenderWidgetWindows(void) {
     SetUIPulseEnabled(1);
 }
 
-// Takes one queued pointer event, scales it to 640x480 in gPointerX/gPointerY and passes it to the active window by
-// op (0 press, 1 release, 2 and 3 secondary press and release, 8 move, 6 and 7 scroll up and down); then reads one
-// waiting key and gives it to the active window (Window::ProcessInput).
+// PollQueuedEvent services the system but finds an empty queue. Pass one waiting key to the active window.
+// Unused: scaling pointer events to 640x480 and dispatching presses, releases, moves and scrolling.
 void PollWindowInput(void) {
     CursorState p;
     if (PollQueuedEvent(&p)) {
@@ -190,9 +195,9 @@ void PollWindowInput(void) {
     }
 }
 
-// One frame of a window run: updates the UI frame time, runs gWindowUpdateCallback, polls input, updates the menu
-// pads (with an active window), updates the other open windows' backgrounds and the active window's widgets. Unless
-// the run depth changed meanwhile, it renders a frame while no result is set and calls HandleMemcardAsyncError.
+// Poll input before updating the pads, then tick the other windows and update the active widgets. A nested run
+// changes the counter and skips both final checks. A result alone skips drawing but still allows the save check.
+// Unused: gWindowUpdateCallback stays null.
 void RunWidgetWindowFrame(void) {
     s32 depth = gWidgetWindowDepth;
     UpdateUIFrameTime();
@@ -215,8 +220,7 @@ void RunWidgetWindowFrame(void) {
     }
 }
 
-// Runs one display frame: BeginRenderFrame, RenderWidgetWindows, DrawWindowCursor, then FinishRenderFrame and
-// FinishVideoFrame (UIDrawStrippedOverlay is called before them when gUIStrippedOverlayEnabled is set).
+// Render the windows and finish the video frame. Unused: the stripped overlay flag stays zero.
 void ProcessWidgetWindowUpdate(void) {
     BeginRenderFrame();
     RenderWidgetWindows();
@@ -246,7 +250,7 @@ void InitWidgetWindows(void) {
     gWindowUpdateCallback = 0;
 }
 
-// Does nothing; UIEndMode calls it.
+// Runs but does nothing when UIEndMode calls it.
 void WidgetWindowsEnd(void) {}
 
 // Makes a Window from the background, position, size and f, stores it in the first free of the 16 open window slots
@@ -307,9 +311,8 @@ Window* GetActiveWidgetWindow(void) { return gActiveWindow; }
 // Adds a widget to a window group; CreateWidgetFromDesc and OpenMappedWindow (3 calls, group -1) call it.
 void WidgetWindowAddWidget(Window* w, UIWidget* widget, int group) { w->AddWidget(widget, group); }
 
-// Runs window w until a widget sets a result: makes it the active window, fades it in, runs frames, then fades it out
-// (with UI sound 4 unless skipped), closes its widgets and restores the previous window. Returns the result, or -1
-// when the race is aborting.
+// Save the active window and animation state, open w and run until a widget or poll sets a result. Fade out,
+// close the widgets and restore the previous window and animations. Unused: the abort byte stays zero.
 s32 RunWindow(Window* w) {
     Window* prev;
     BOOL started;
@@ -388,7 +391,7 @@ s32 RunWindow(Window* w) {
     } else {
         SetUiAnimeReverse();
     }
-    // Reverse UI animations, play the fade-out loop, then close widgets and restore the prior window.
+    // Use the direction chosen above, play the fade-out loop and restore the previous window.
     w->CallFade(0, fade, 0.0f);
     rateOut = 1.0f / MaxF(fade[1], 0.01f);
     tOut = 1.0f;

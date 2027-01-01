@@ -10,11 +10,8 @@
 // Collision surface kinds (SetSurface / GetSurface). Only this one is named so far; the others stay numbers.
 enum SurfaceKind { kSurfaceCar = 109 };  // 0x6D: a car body
 
-// The rigid body: a collision
-// volume with mass, inertia, velocities, accumulated forces and the impulses other shapes pushed on it this
-// step. The trivial virtuals (vf18, GetPacketSize, IsRigidBody, GetRigidBody, OnImpulse, OnImpulses) are
-// inline. NotifyAll is an inline member
-// whose body sits in rigid.cpp; other units do not call it.
+// The rigid body: a collision volume with mass and inertia that keeps weighted impulse sums and a separate
+// list of hit reports. Update moves the body, while Flush passes the force and torque back to the caller.
 
 struct Corner;  // a contact point (corners.cpp)
 struct ImpRec;  // one pending impulse (rigid.cpp)
@@ -104,11 +101,11 @@ public:
     RVec3 impF;         // offset 0x188
     // The impulses' weighted torque about mtx.pos, (at - pos) x v; handled like impF.
     RVec3 impT;         // offset 0x194
-    // Sum of the queued impulses' weights; Update and Flush divide the summed impulse by it, then zero it.
+    // Total weight including impulses without reports. Update and Flush test it against FLT_EPSILON.
     f32 impW;           // offset 0x1A0
-    // Up to 16 pointers into the shared impulse pool. Combining hits from one body fills the gap with the last entry.
+    // Up to 16 reports from the shared pool. Update can combine reports with the same other shape.
     ImpRec* imps[16];   // offset 0x1A4
-    // Push queues up to 16 impulses. Update merges contacts from the same body and clears the queue.
+    // Number of reports. Running out of slots does not stop Push from adding to the sums.
     s32 nImp;           // offset 0x1E4
     // 1 for cars, wheels, balls and debris, an obstacle's corner flag, 0 for panels; the ground checks need it.
     u8 uses_ground_collision;            // offset 0x1E8

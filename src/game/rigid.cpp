@@ -1,8 +1,15 @@
-// Rigid bodies: a collision volume with mass, an inertia tensor, linear and angular
-// velocity, accumulated force and torque, and a list of pending impulses (from a pool of 0x28-byte records,
-// "ext_imp_tab") that are averaged and applied once per tick, with the hit object notified. Also packs and
-// unpacks the velocity into the state packet and keeps the body in its collision-grid cell.
-// Base of trucks, obstacles, panels and debris. Talks to: collvol, sphcoll, phoblist.
+// Collision response and motion for physics objects.
+// Push adds a weighted impulse and its turning effect even if the hit cannot be recorded. Each body can
+// hold 16 reports from a shared pool of 512. The physics task clears the counts after updating the objects.
+// With enough total weight, Update and Flush divide both sums by that weight and multiply by 59.94 to get
+// force and torque. Each surviving report goes to the body's own shape, or to the body if the shape is null.
+// Update moves bodies such as loose wheels. It adds gravity and checks the contact corners before moving.
+// Trucks use Flush instead. It returns force and torque without moving the body. StepCarBodies adds them to
+// the truck's solver unless it is stuck. Both paths refresh the volume's pose and collision grid membership.
+// ResetState clears motion, removes the body from the grid and stops its contact corners.
+// Unused: recording and blending body packets. physreplay.cpp's recording calls are empty and playback stays off.
+// A race replay restarts physics.
+// Talks to: collvol, phystask, carbody, wheel, corners, sphcoll, phoblist, physreplay.
 #include "game/dot.h"
 #include <string.h>
 #include "game/common.h"
@@ -35,7 +42,7 @@ class RigidBody;
 struct ImpRec {
     ImpRec(void);
     CollShape* obj;  // offset 0x0: the pushed body's own shape, null from PushNearbyBodies (notified via slot 0x24)
-    // The other shape in the contact, or null (corner and ball pushes); Update merges impulses that share it.
+    // The other shape, or null. Update compares non-null shape pointers when combining reports.
     void* by;    // offset 0x4
     // The impulse times its weight; NotifyAll divides it by the total weight.
     RVec3 v;     // offset 0x8
@@ -240,9 +247,10 @@ inline void RigidBody::NotifyAll(void) {
     }
 }
 
-// Steps the body by 1/59.94 s: adds gravity, runs each contact corner and the ground collision, turns the pending
-// impulses into force and torque and reports them (merged by what they hit), then moves and turns the body with its
-// speed capped at 300 and its spin at 10, and updates its inertia and cell.
+// Add gravity and check the corners. If the body has an active collision shape and both ground flags are set,
+// test the first shape against the ground.
+// Process impulses, then move and turn by one tick (1/59.94 s), limiting speed to 300 m/s and spin to 10 rad/s.
+// Refresh world inverse inertia, the collision volume and the grid cell.
 void RigidBody::Update(void) {
     int i;
     ImpRec* p;
@@ -269,7 +277,7 @@ void RigidBody::Update(void) {
         ScaleVector(&impT, impT, inv);
         AddScaledVec3(&force, force, impF, kFramesPerSecond);
         AddScaledVec3(&torque, torque, impT, kFramesPerSecond);
-        // For each pair from the same body, add the impulses and move the contact halfway to the second point.
+        // Combine reports with the same non-null other shape. The record moved into the gap is skipped on this pass.
         for (i = 0; i < nImp; i++) {
             p = imps[i];
             if (p->by) {
@@ -339,9 +347,9 @@ void RigidBody::Update(void) {
 
 
 
-// Like Update without gravity, contact corners or motion: runs the ground collision, turns the pending impulses into
-// force and torque and reports them (not merged by body), then hands out the summed force and torque and clears them,
-// refreshing worldInvI, the volume's transform and the collision cell. Cars, path_driven obstacles and panels call it.
+// Check the first shape against the ground if present and both flags allow it. Report hits separately, return
+// force and torque and clear both. Refresh inertia, the collision volume and the grid without moving the body.
+// Trucks use the outputs. Panels and path-driven obstacles call Flush with shape ground collision disabled.
 void RigidBody::Flush(RVec3* out_force, RVec3* out_torque) {
     if (Shape() && ground_collision_enabled && uses_ground_collision) {
         Shape()->CollideGround();
@@ -404,11 +412,11 @@ void RigidBody::UpdateCell(void) {
     }
 }
 
-// The unused physics packet reader would copy each packed velocity into a local vector before interpolation.
+// Unused: copies a packed velocity for the packet reader.
 void copy_replay_velocity_bytes(void* dst, const void* src, int n) { CopyBytesForward((u8*)dst, (const u8*)src, n); }
 
-// Clears the impulse count and applies the volume's part of the packets; the velocity is the blend of the two
-// packets' velocities by t and the acceleration their difference over 6 / 59.94. Both sizes used are 0x20.
+// Unused: applies the packed poses, blends velocity and takes the velocity difference over six ticks for
+// acceleration. Both sizes include the velocity and come to 32 bytes.
 void RigidBody::ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na, s32* nb) {
     RVec3 va;
     RVec3 vb;
@@ -425,7 +433,7 @@ void RigidBody::ApplyPackets(const RPacket* a, const RPacket* b, f32 t, s32* na,
     *na = 0x20;
 }
 
-// Unused packet recorder. Writes position, packed rotation and velocity and returns 32 bytes.
+// Unused: writes the pose and velocity and returns 32 bytes.
 s32 RigidBody::FillPacket(RPacket* packet) {
     CollVolume::FillPacket(packet);
     packet->vel = vel;

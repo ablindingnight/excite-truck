@@ -1,7 +1,7 @@
 #ifndef GAME_MCDIALOG_H
 #define GAME_MCDIALOG_H
 
-// Memory-card / NAND dialog configuration structs and modal dialog runner (mcdialog.cpp).
+// The live NAND dialog types are shared by rmemcard.cpp and mcstatus.cpp. The callbacks in mcdialog.cpp are unused.
 #include "game/common.h"
 
 struct McMsg;
