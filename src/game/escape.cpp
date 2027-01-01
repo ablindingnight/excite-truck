@@ -1,16 +1,16 @@
 // Race pause menu. Replay has separate controls. The closing, post-race and results overlays block
 // both the pause request and the missing-controller check for that player.
 // 1. When the race accepts Plus, the menu opens on Resume and pauses physics. The Wii Remote that
-//    opened it controls it. Up and Down wrap through Resume, Restart, Options and Quit. On this list press 2
-//    to choose, or 1 or Plus to resume. Sound Options returns here with Options selected.
+//    opened it controls it. Up and Down wrap through Resume, Restart, Sound and Quit. On this list press 2
+//    to choose, or 1 or Plus to resume. Press 1 in the volume menu to return to the pause menu with Sound selected.
 // 2. Restart asks physics to start over, disables awards for the player cars and clears the race's
 //    pending achievements. Quit asks for confirmation, initially No. Yes aborts the race. During a
-//    Tutorial task, Quit skips confirmation, clears the challenge index and requests a physics restart.
+//    Tutorial task, Quit skips confirmation and requests a restart at the lesson list.
 // 3. During normal racing, outside HOME, popups, the loading wait and world fades, and when Tutorial
 //    allows a pause, the first player allowed to pause whose controller is disconnected gets a warning.
 //    That player owns the menu. The warning ignores buttons until every such player has a controller.
 //    Reconnecting then reveals the pause choices without resuming the race.
-// Unused: hiding Options for the E3 demo. The shipped game starts with that switch off.
+// Unused: the E3 demo would hide Sound. The shipped game starts with demo mode off.
 // Talks to: gameloop changes modes, overlay and tutorial gate the warning, ovlayout reads esclyt.val,
 // and physics, mixer and sound handle pausing and the menu sounds.
 #include "game/overlay.h"

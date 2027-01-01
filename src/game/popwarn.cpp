@@ -1,8 +1,11 @@
-// Front-end popups: the wireless and caution warnings ("pop_warn.lyt",
-// "WARN:CAUTION_TITLE"), the mode/difficulty choice popups, the menu music cues and the
-// attract-mode timeouts.
-// Also MenuDoDemo, the real main-menu loop; boot logos and the Wii strap screen; the kiosk attract loop
-// (HandleKioskAttractLoop).
+// Title screen and main menu. The game requests menu music and waits for Button 2. The title has no timeout.
+// The game checks the Wii Remote used to press 2. If a Nunchuk is attached, a warning asks the player to unplug
+// it and hides Continue. After the Nunchuk is unplugged the warning closes in two seconds or sooner on pressing 2.
+// After profile selection the main menu offers the game modes, Options and Records. Back returns to profiles.
+// Excite Race and Challenge each have a difficulty menu.
+// Unused: the kiosk demo would show three boot logos, then try to play a movie if its title timed out after
+// 30 seconds. Its track picker has a 60-second timer, but the US game lacks the layout needed to open it.
+// Unused: a separate screen would remind the player to wear the Wii Remote wrist strap.
 // Talks to: mmain (caller), eve, unlocks, ident, profile, tutorial, gart, gtext.
 #include "game/round.h"
 #include "game/menumus.h"

@@ -3,12 +3,13 @@
 // and height. Row order determines the picture numbers, starting at zero.
 // If the requested art is missing, the game substitutes ugly_x.art before checking whether
 // that set of pictures is already open. Names match regardless of case.
-// A missing picture table stops the game. Opening the same set again reuses its pictures.
-// The game frees the pictures when every opening has a matching close. The texture stays loaded
-// if something else still uses it. Application shutdown releases any sets still open.
+// A missing picture table would stop the game. Opening the same set again reuses its pictures.
+// The game frees the pictures on the last close. The texture stays loaded while other users still need it.
+// Unused: shutdown would close any remaining sets, but the title screen loop never returns to that code.
 // Ordinary menu pictures can be resized or cropped. The game applies the current menu opacity
-// and scales each picture about the centre of its rectangle. An invalid picture number draws nothing here.
-// Map markers and rotating credits turn about their centres and use the supplied colour.
+// and scales each picture about its centre. Invalid picture numbers skip ordinary draws. Rotation needs a valid number
+// and uses the given colour. Truck and start/finish icons turn about their centres on the map. The ring marker stays
+// upright, as does the credits text. Fire and smoke start at random angles in the credits. Only smoke spins.
 // Course previews use a separate list of textures. The game draws the first texture matching
 // the event number and draws nothing if no texture matches. The cup screen flips the preview map
 // horizontally for mirrored courses. Versus leaves its previews unflipped.

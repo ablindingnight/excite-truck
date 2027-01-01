@@ -3,12 +3,14 @@
 //    blocks are read, for namedcam.cpp.
 // 2. Each frame, the replay's d-pad views left, right and up (kCamLeft, kCamRight, kCamUp, from replay.cpp) run
 //    camera_car: a fixed mount on the truck from gCamCycleViews. No cycle ever advances, so each keeps its first view.
-// 3. GetCameraModeFlags gives every view its draw flags (world.cpp ViewShows*). Camera modes: CamMode in cammgr.h.
-// Not here: the race camera (mode 4 only, gameloop.cpp) and replay's default and down views: chase cameras, camfov.cpp.
+// 3. The view determines whether to draw the truck's body, suspension, shadow and dashboard.
+// The only regular race view follows the truck (mode 4). During single-player racing, the camera can swing
+// around a crashed player truck. A finish view can also take over. camfov.cpp handles the chase camera in
+// races and the default and Down views in replay.
 // Unused: the TV cameras (kCamTv, UpdateTvCamera), region spheres and their longitude windows (metres along the center
 // line): no shipped camera file has a cam or region_sphere block, there is no camera2.val, and kCamTv's only askers
 // are jump cameras (no event has a jump_file) and the arena pre/post-race overlays (never made). Mode 0xF: never set.
-// The file also calls res, and camstate, idealline and ground (those three for unused paths).
+// Talks to: cammgr, world, gameloop, replay, namedcam, res, camstate, idealline and ground (last three unused here).
 #include "game/camfov.h"
 #include "game/namedcam.h"
 #include "game/camstate.h"

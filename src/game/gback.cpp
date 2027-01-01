@@ -3,9 +3,10 @@
 // 1. Unused: app shutdown would count the entries. The main menu loops instead of returning to shutdown.
 //    Leaving the menus to race and coming back does not repeat either background check.
 // 2. Unused: BackWidget would create a background on opening. No US layout uses that widget (kind 34).
-// 3. Each draw would spin and drift a tinted rectangle using UI frame time. Closing the widget would save
-//    the motion and pose, release the texture and remove the entry. Opening another background with the
-//    last saved name would restore that state until UI startup clears the name.
+// 3. Each draw would spin and drift the picture using menu frame time. The menu could change its opacity
+//    without changing its colours. Closing the background would save its position, angle and motion, release
+//    the texture and remove the entry. Reopening a background would restore that state only if the texture name
+//    exactly matched the last one saved, including case. Menu drawing setup clears the saved name.
 // Talks to: uidraw, uiapi, widgets, res, texture, random, mrender.
 #include "game/mem.h"
 #include <string.h>
