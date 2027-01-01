@@ -1,6 +1,6 @@
 #ifndef GAME_TRAIL_H
 #define GAME_TRAIL_H
-// trail.cpp's functions that other files use, as it defines them.
+// Tire dust and grass, collision puffs and the separate moving clouds of large dust.
 #include "game/common.h"
 
 void InitializeTerrainTrails(void);

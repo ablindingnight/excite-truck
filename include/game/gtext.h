@@ -1,7 +1,6 @@
 #ifndef GAME_GTEXT_H
 #define GAME_GTEXT_H
-// Bitmap font records and inline style helpers.
-// gtext.cpp loads fonts, measures and wraps text, and queues it for drawing.
+// Measure and draw bitmap text with pictures, and hold racing display text for later drawing.
 
 struct TTHeader;
 // The font record as stored in a .gtx resource ('GTEX', version 8); Glyph is defined in gtext.cpp.

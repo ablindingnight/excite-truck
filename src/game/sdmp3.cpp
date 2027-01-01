@@ -1,10 +1,18 @@
-// SD card MP3 player: scans the SD card's EXCITE TRUCK folder (not its subfolders) for .mp3 files and, only when it has
-// none, the root and up to 8 folder levels below; reads the ID3 title, artist and album into gMp3TagInfo, which nothing
-// reads (the menu shows file names); and decodes the chosen track on its own thread into a ring of PCM that two
-// streamed voices (left/right) pull from, waiting for the voices to drain when the sample rate or channel count
-// changes. LoadMp3Resource keeps the race, post-race and pre-race 'MMP3' songs as tracks -2, -3 and -4, but nothing
-// asks for them: GetTrackMusicPresetIndex returns -1.
-// Custom soundtracks; runs as the "mp3" background task. Talks to: spu, kernel, bg, res.
+// Play custom race music from an SD card. The game reads the title, artist and album
+// from song tags when present, but the music menu shows file names.
+// 1. At startup and on card insertion or removal, close any open song and rebuild the list.
+//    With a card inserted, look directly inside EXCITE TRUCK first. If the scan finds no .mp3
+//    entries there, search the card's root and up to eight folder levels below. List up to 100 songs.
+//    A background task copies the new list to the menu once the music thread releases the list.
+// 2. With no song open, the music thread can open the next requested song.
+//    Decode ahead into a circular buffer. The two audio channels play separate samples
+//    for stereo and the same samples for mono. An empty channel supplies silence.
+// 3. When playback switches on, mute both channels until the buffer reads at least half full.
+//    The background task adjusts speed and volume. Aborting skips to the end of the song and
+//    starts a quarter-second fade. A system reset asks the music thread to stop.
+// Unused: the game could play three built-in songs from memory, one each for before,
+// during and after a race. The race music menu never requests those songs.
+// Talks to: trackmusic, kernel, bg, spu, res.
 #include "game/sdmp3.h"
 #include "game/bg.h"
 #include "game/mem.h"
@@ -606,10 +614,13 @@ static inline int Min(int a, int b) {
     return b;
 }
 
-// Decodes frames from gMp3Buffer into the PCM ring while the ring has room for two frames, first finding the frame sync
-// in the next 0x400 bytes. Sets decoded after each decode. Sets done when the call's first decode fails or after more
-// than 30 errors; the decoder does not set used on an error, so a later error moves on by the previous frame's size and
-// still advances the write position by one frame.
+// Decode MP3 frames while the circular audio buffer has room for two more frames.
+// Search up to 1024 bytes ahead for a frame start. If a match lies ahead, skip to that
+// byte and search again. Otherwise try decoding at the current byte, even with no match.
+// Each call starts with zero bytes consumed. Only a successful decode updates that count.
+// On a decode error, end the song if the count is zero or the song has over 30 errors.
+// Otherwise advance the input by the last successful frame's byte count and the output
+// by one frame, even on error. Count a decode as progress only if both positions advance.
 static inline void PumpMp3Frames(int n, s32 pcm, const MP3Info& info, int off, int& pos, int& errs, int& done,
                                  bool& decoded, s32 read_position, int& skip, int& i) {
     s32 used = 0;
@@ -712,9 +723,12 @@ static inline void ReadMp3V22Frames(int n, int& position) {
 #pragma push
 // The pragma is needed for this function's inlined loops.
 #pragma global_optimizer off
-// The MP3 decoder thread (InitializeMp3Audio starts it): until gMp3ThreadRunning clears, it rescans the SD card after
-// a change, opens a requested track and reads its tags, fades out on an abort, starts the decoder (waiting out a rate
-// change) and fills the PCM ring, sleeping 5 or 50 ms between passes.
+// The music thread rescans the card after insertion or removal, reads song tags and
+// decodes requested songs. When the sample rate or channel count changes or a fade has
+// started, wait until the right channel has supplied silence four times in a row. Then
+// wait for playback to match the requested sample rate. Turning off MP3 playback or
+// requesting a playback restart ends either wait early. Between passes, sleep 5 ms if
+// decoding advanced the audio positions on the last pass and 50 ms otherwise.
 void* Mp3ThreadMain(void* arg) {
     OSReport("kerngc/mp3:thread begins!\n");
     Mp3Reader* r = 0;
@@ -1054,8 +1068,9 @@ int ReadMp3ChannelSamples(void* dst, int n, int channel) {
     return n;
 }
 
-// Clears gMp3ThreadRunning and sleeps in 5 ms steps until the thread sets gMp3ThreadFinished, giving up once the
-// steps add up to more than 1000.
+// Ask the music thread to stop and check every 5 ms whether it has finished.
+// Give up waiting once the requested delays total more than one second, even if the
+// thread has yet to confirm that it stopped.
 void WaitForMp3Thread(void) {
     gMp3ThreadRunning = 0;
     DebugPrint("mp3: waiting for thread to end");

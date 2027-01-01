@@ -1,4 +1,4 @@
-// MP3 track requests, playback state, and volume.
+// List songs on the SD card, request tracks, adjust volume and start or stop custom race music.
 #ifndef GAME_SDMP3_H
 #define GAME_SDMP3_H
 

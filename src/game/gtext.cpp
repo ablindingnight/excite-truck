@@ -1,11 +1,18 @@
-// gText: bitmap fonts ("GTEX" resources, fixed up when ResourceGet requests a swap), a
-// font tracker with reference counts, UTF-8 drawing and measuring, escape sequences that draw
-// gArt pictures inline ("esc_seq.val"), outlined text, word-wrapped and vertical text, and a buffer of
-// text drawn later in-game.
-// Uses gart, texture, res, uidraw and mrender. Menu widgets and dashboard helpers call DrawColoredText.
-// gTextGetFont shares or loads a font. ReleaseGTextFont checks the outline first.
-// CalculateTextWidth includes escape advances and UI scale. DrawColoredText
-// draws only nonempty strings.
+// Draw and measure bitmap text for menus, loading screens and the racing display.
+// Text can include button pictures and other symbols.
+// 1. Share fonts with the same name, ignoring case. Load the letters' texture from the font
+//    file. Count each use of the font and its matching outline font, if any. When finished,
+//    release the outline first. Free each font and its texture when nobody still uses them.
+// 2. Measure a horizontal line from the letter widths, spacing, room taken by pictures
+//    and current interface scale. Read one-, two- and three-byte UTF-8 characters.
+//    A backslash followed by a name in esc_seq.val can insert a picture from an art set
+//    or a separate texture.
+// 3. Draw outlines when available, then letters, then each inserted picture once.
+//    Vertical menu text runs down the column without replacing names with pictures.
+// 4. Draw wrapped loading tips immediately. Save wrapped dashboard text for later drawing,
+//    up to 96 lines of 63 bytes each. If another line arrives when all 96 are waiting,
+//    draw and clear the waiting lines before adding the new one.
+// Talks to: uidraw, dashhelper, loading, uitext, gart, res, texture, mrender.
 #include "game/mem.h"
 #include "game/floatval.h"
 #include "game/vec3_inl.h"
@@ -748,8 +755,11 @@ void DrawText2D(const char* text, GTextFont* font, u32 color, int align, f32 x, 
     }
 }
 
-// Wraps lines to fit the given width. DrawLoadingScreen draws them at once
-// and DrawFormattedText queues them for the game.
+// Check the width before adding each character. A newline or vertical bar ends the line.
+// If the line reaches the width limit with more text to come, break at a space when
+// possible. With no space, keep the characters already copied, even if the last one
+// took the line past the limit. Change carets to spaces only after choosing the break.
+// Draw loading tips immediately and save dashboard lines for later drawing.
 void DrawWrappedText(const char* text, GTextFont* font, u32 color, int align, int ingame, f32 x, f32 y, f32 maxw,
                      f32 scale, f32 z, f32 xs) {
     const char* text_cursor = text;

@@ -1,8 +1,18 @@
-// Tyre trails: per-terrain trail systems built from the "trail" child of each
-// track "terrain_%d" table (dust, asphalt smoke, grass, sand, water and mud spray), fed every frame
-// for each wheel in contact with the ground and by landing events, plus the "bilinear partsys"
-// ground marks used by the dust trail.
-// Talks to: efxman, partman, event, trkefx, mrender, texture.
+// Wheels throw up dust or grass according to the ground under them. Collisions can kick up
+// dust through a separate surface message.
+// 1. Look up the trail for each of eight terrain types in the track effects tables. Types
+//    with the same trail share the first one's settings and particles.
+// 2. When world time advances, check wheels touching the ground strictly above water level.
+//    This height test applies on every course. Skip a truck if a view following it hides
+//    its body. Use the nearest camera distance after scaling for each view.
+// 3. Wheel trails need slip for grass and spin for dust. Both can make particles near the
+//    camera. Faster rear wheels can also leave larger dust clouds out to 220 scaled units.
+//    The clouds drift and fade over 3.5 seconds. They are separate from skid marks.
+// 4. A strong enough hit on dusty terrain requests a burst. Lighter touches can give an
+//    occasional puff. Reset clears the clouds and restarts the wheel and impact timers.
+// Unused: the track tables select no asphalt, sand, water or mud trails. A separate yellow
+// paint splash needs a debug switch that stays off.
+// Talks to: trkefx, efxman, collisionsound, carbody, event, partman, mrender, texture.
 #include "game/raceopts.h"
 #include "game/partman.h"
 #include "game/event.h"
@@ -481,8 +491,9 @@ int HandleTrailSurfaceInteraction(const void* event_data) {
     return sizeof(TrailEvent);
 }
 
-// When debug flag 8 is set, creates the "paint trail" particle system (128 particles, life 0.35, yellow, from
-// splash.tex); otherwise there is none.
+// Runs but does nothing: the paint switch stays off, so no yellow spray is created.
+// With it on, splash.tex would supply up to 128 yellow particles lasting 0.35 seconds each,
+// separate from the large dust clouds.
 void CreatePaintTrailEffects(void) {
     const char* tex = "splash.tex";
     if (DbgFlag(8)) {
@@ -552,9 +563,9 @@ void DustTrail::Reset(void) {
     paint->Reset();
 }
 
-// For each car (with water, skipped when none of its wheels is in contact above the water) advances its two phases
-// (which wrap at 1) by the larger of speed * 0.075 * frame time and a slip term from the rear wheels' compression (at
-// most 0.1 a call); unless the frame time is (nearly) 0 also updates the paint.
+// Advance each truck's two rear-wheel timers only if a wheel touches ground at or above
+// water level. Use the larger of the speed and rear slip terms, capped at 0.1 per update.
+// Advance the large dust clouds separately when world time changes.
 void DustTrail::Update(void) {
     EfxWheel* wh;
     f32 rate = 0.075f * GetWorldFrameTime();
@@ -593,11 +604,12 @@ void DustTrail::Update(void) {
 // Draws the dust trail's paint marks; DrawTerrainTrails calls it, directly or through a virtual trail.
 void DustTrail::Draw(void) { paint->Draw(); }
 
-// Skips cars beyond a squared camera distance of 48400 (220) and wheels with angular speed squared under 100.
-// Otherwise, with the point raised 0.2 and 0.4 behind the wheel along its spin, emits small dust (rear wheels, 2 and
-// 3, also medium dust) within a squared camera distance of 2500 (50), its size from the rear wheels' compression
-// (0.25 to 1); a rear wheel with angular speed squared over 900 and a full phase also adds a paint mark, whatever the
-// distance.
+// Require a scaled camera distance at most 220 and a wheel spinning at least 10 radians
+// per second in either direction. Place the source 0.2 units up and 0.4 back along the
+// truck, reversing only the backward offset for reverse spin. The larger rear slip sets opacity from
+// one quarter to full. Below 50 scaled units request small dust, plus medium for a rear wheel.
+// Above 30 radians per second in either direction, a rear wheel with its timer ready can
+// also add a large cloud if the cloud timer and capacity allow, out to the full 220 units.
 void DustTrail::Emit(const EfxEntry* racer, int wheel) {
     EfxWheel* wh = &racer->car->wheels[wheel];
     bool rear;
@@ -625,10 +637,12 @@ void DustTrail::Emit(const EfxEntry* racer, int wheel) {
     }
 }
 
-// For a hit with a car (who is 0 or more; the only caller passes force over 200) and 0.0125 * force of at least 1 (n
-// is that, at most 4), at most once per 0.01 s per car: emits n rounds of dust around a point 0.35 above the hit,
-// each round turned by 180 / n degrees, two particles on each side (0.15 and 0.5 out), thrown sideways at half of the
-// vertical speed, plus half the hit's horizontal velocity.
+// For a truck hit above 200 units of normal impulse, require more than 0.01 seconds since
+// the previous accepted burst for this truck (initially measured from world time zero).
+// Request four puffs per 80 units of impulse, rounding down to whole groups and capping at
+// four groups. Turn the axis through half a circle over those groups. Each starts 0.35 above
+// the hit with two offsets on either side. Pass half the horizontal hit velocity plus a push
+// along that axis scaled by half the absolute vertical speed. The emitter adds scatter and lift.
 void DustTrail::Impact(const TrailEvent* trail_event) {
     f32 now = GetWorldTime();
     int count = 0.0125f * trail_event->force;
@@ -795,8 +809,8 @@ AsphaltTrail::~AsphaltTrail(void) {
     DestroyParticleSystem(small);
 }
 
-// Within a squared camera distance of 2500 (50) and with wheel compression of 5 or more, emits a trail particle at
-// the wheel, large above compression 37.5, else small, its spin from the wheel's angular speed (the sign by side).
+// Unused: asphalt would require slip of at least 5 within 50 scaled units of the camera.
+// Request the larger puff above 37.5 slip. Side and wheel speed set the initial spin.
 void AsphaltTrail::Emit(const EfxEntry* racer, int wheel) {
     EfxCar* body = racer->car;
     EfxWheel* wh = &body->wheels[wheel];
@@ -884,8 +898,9 @@ GrassTrail::GrassTrail(ValueNode* cfg) { Init(cfg->GetValue("texture")); }
 // Destroys the grass particle system; FreeTerrainTrails deletes the trail.
 GrassTrail::~GrassTrail(void) { DestroyParticleSystem(sys); }
 
-// Within a squared camera distance of 2500 (50) and with wheel compression of 5 or more, emits a particle at the
-// wheel moving along the car's up axis (5.5) plus 0.8 of its velocity, with a random x and z spread of 0.1 * speed.
+// With slip of at least 5 and scaled camera distance at most 50, request grass at the wheel.
+// Pass 80% of truck velocity plus a push up the truck's axis and horizontal scatter up to
+// 10% of speed per axis. The emitter applies its own scaling, spread and lift.
 void GrassTrail::Emit(const EfxEntry* racer, int wheel) {
     EfxCar* body = racer->car;
     EfxWheel* wh = &body->wheels[wheel];
@@ -936,9 +951,8 @@ SandTrail::SandTrail(ValueNode* cfg) { Init(cfg->GetValue("texture")); }
 // Unused: no shipped track has a sand trail. Destroys its particle system.
 SandTrail::~SandTrail(void) { DestroyParticleSystem(sys); }
 
-// Skips wheels beyond a squared camera distance of 2500 (50) or with compression under 5 and angular speed under 10.
-// Otherwise emits a particle at the wheel moving at 0.8 of the car's velocity, pushed sideways along the car's x axis
-// by 0.05 * speed toward the wheel's side.
+// Unused: sand would require slip of at least 5 or forward spin of at least 10 radians
+// per second within 50 scaled units. Pass 80% of truck velocity plus an outward push.
 void SandTrail::Emit(const EfxEntry* racer, int wheel) {
     EfxWheel* wh = &racer->car->wheels[wheel];
     if (racer->dist > 2500.0f || wh->compression < 5.0f && wh->angular_speed < 10.0f) {
@@ -998,10 +1012,9 @@ static inline void EmitWheelTrail(PartSys* const& sys, EfxCar* body, RVec3& p, f
     EmitParticleTrail(sys, &p, &v, -side * EfxRandomFloat(0.0f, M_PI));
 }
 
-// Skips wheels beyond a squared camera distance of 2500 (50) or with angular speed squared under 100. Otherwise emits
-// a particle behind the wheel (0.25 up), moving at the car's velocity plus (0.2 + 0.05 * speed * side) along the
-// car's x axis and (0.2 + 0.09 * speed, at most 2.5) along its y axis, with a random spin from 0 to pi whose sign is
-// opposite the side.
+// Unused: no terrain requests water spray here. Within 50 scaled units of the camera,
+// spin of at least 10 radians per second either way would request spray 0.25 units up and
+// 0.4 back from the wheel, reversing the latter offset for reverse spin.
 void WaterTrail::Emit(const EfxEntry* racer, int wheel) {
     EfxWheel* wh = &racer->car->wheels[wheel];
     if (racer->dist > 2500.0f || Sq(wh->angular_speed) < 100.0f) {
@@ -1052,10 +1065,9 @@ void MudTrail::Reset(void) {
     }
 }
 
-// Skips wheels beyond a squared camera distance of 2500 (50) or with angular speed squared under 100. Otherwise emits
-// a particle behind the wheel (0.25 up), moving at the car's velocity plus (0.2 + 0.05 * speed * side) along the
-// car's x axis and (0.2 + 0.09 * speed, at most 2.5) along its y axis, with a random spin from 0 to pi whose sign is
-// opposite the side.
+// Unused: no terrain requests mud. The wheel test and offsets match water spray.
+// Both pass truck velocity plus lift and a sideways push to the emitter. The two sides
+// give opposite signs to the requested spin.
 void MudTrail::Emit(const EfxEntry* racer, int wheel) {
     EfxWheel* wh = &racer->car->wheels[wheel];
     if (racer->dist > 2500.0f || Sq(wh->angular_speed) < 100.0f) {
@@ -1102,10 +1114,10 @@ void MudTrail::Init(const char* tex) {
     sys = CreateParticleSystem(&d, "trail mud", tex);
 }
 
-// Makes room for desc->max marks and takes the life, spawn rate, velocity scale, jitter, lift, gravity (times 9.81)
-// and drag from the description; the size and alpha curves are two linear pieces meeting at their mid points; loads
-// the named texture, takes pointSize (log2 of 2 over the size at 0.5 of the life, used as the texture LOD bias when
-// drawing) and resets.
+// Allocate the large dust clouds, copy the motion settings, load the texture and start empty.
+// Size and opacity each follow two straight segments. Size changes slope at 15% of a cloud's
+// lifetime and opacity at 30%. Draw passes a bias based on size at half life, but the
+// renderer ignores that request.
 Paint::Paint(const PaintDesc* desc, const char* name) {
     marks = new ("bilinear partsys") Mark[desc->max];
     cap = desc->max;

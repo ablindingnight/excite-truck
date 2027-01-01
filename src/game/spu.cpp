@@ -1,7 +1,18 @@
-// Low-level Wii AX audio layer: the sample table and cache, the 32-voice pool, Wii Remote speaker output and stream
-// refills. Originally imported from github.com/orangedude27/excite-truck (CC0). Called by voicesnd, sdmp3, kernel,
-// discerr, homebtn, rjoy and sounddash; uses res, mem, kernel, log, discerr, homebtn, rjoy, sysconfig, callhook and
-// the Revolution AX/AI/WPAD/WENC SDK.
+// Play sound effects and streamed music through the Wii sound hardware. Some sounds
+// can also play through the speakers on the players' Wii Remotes.
+// 1. Reserve 32 playback channels (voices) at startup. Keep up to 256 sounds and streams
+//    in one shared list. Several voices can play the same loaded sound.
+// 2. On the first sound update after assigning a voice, stop the old sound and mark the
+//    voice ready. Start the new sound on a later update if the mixer requests playback.
+//    While the HOME menu is open or a disc error is active, set speed and volume to zero.
+// 3. When the hardware asks for more audio, request a sound update. As playback crosses
+//    the middle or end of a music buffer, refill the half just played. Fill that half
+//    with silence during a disc error.
+// 4. Only the first two Remotes have separate volume settings for each voice. A timer
+//    checks all four Remotes. A speaker remains eligible to receive audio if a voice
+//    selected that speaker in any of the last ten sound updates.
+// Originally imported from github.com/orangedude27/excite-truck (CC0).
+// Talks to: voicesnd, sdmp3, kernel, discerr, homebtn, rjoy, sounddash, sysconfig, res, Wii audio SDK.
 #include "revolution/WPAD/WPAD.h"
 #include "game/kernel.h"
 #include "game/spu.h"
@@ -401,8 +412,11 @@ extern "C" void WENCGetEncodeData(void *, int, short *, int, void *);
 
 extern short gSpuRemoteSamples[];
 extern volatile int gSpuPlayingRemotes;
-// Wii Remote speaker alarm: for each remote that can take data, pulls 40 samples from AX and, if the remote is ready
-// and any of its voices played recently, encodes them (restarting the encoder after a gap) and sends the packet.
+// For each Wii Remote that can accept data and has radio sensitivity above 85, ask
+// for 40 samples. Send a full set as 20 encoded bytes if the speaker is ready and
+// a voice selected that Remote in the last ten sound updates. If either speaker
+// condition fails with all 40 samples available, skip the send and restart the
+// encoder the next time this Remote receives audio.
 void SendRemoteSpeakerAudio(OSAlarm*, OSContext*) {
     SpuRemote *r = gSpuRemotes;
     short *samples = gSpuRemoteSamples;
@@ -751,7 +765,8 @@ SpuSample *CreateSpuStream(const char *name, u32 size, int format, int (*fill)(v
     return s;
 }
 
-// Free a stream's buffer (warns if channels still use it; the stream's name is at its start).
+// Stop the game if any playback channel still uses the music stream.
+// Otherwise free the memory holding the stream's audio.
 void FreeSpuStream(SpuSample *smp) {
     if (smp->users > 0) {
         GamePanic("Spu: stream %s still in use by %d channels", smp, smp->users);
@@ -881,11 +896,13 @@ extern int gSpuAppliedOutputMode;  // output mode last applied
 extern int gSpuRemotesUsedIndex;
 extern unsigned int gSpuRemotesUsed[10];  // remotes used in each of the last 10 updates
 
-// Voice update, run by the voice mixer (VoiceSoundMixer::SetListeners and StopAll) and by drIdle during a disc
-// error; does nothing unless the AX callback has set gSpuUpdatePending since the last run. Applies output-mode
-// changes, stops and starts voices (setting up their addresses for in-memory or streaming PCM16/ADPCM samples),
-// and sets pitch, volume, pan and remote-speaker mixes for playing voices; records which remotes were used over
-// the last 10 updates.
+// Update playback only when the Wii audio hardware has requested an update since
+// the last one. Handle repeated requests together. The mixer checks after adjusting
+// playing sounds or stopping them all. The game also checks during disc errors.
+// Apply output mode changes, then stop or start sounds and set up the audio data
+// for playback. Loaded sounds can use PCM16 or ADPCM. SD card music streams use PCM16.
+// Set speed, volume, left-right and front-back balance and Remote speaker levels.
+// Remember which Remotes the voices selected over the last ten updates.
 void UpdateSpuVoices(void) {
     int off;            // byte offset of voice i (and of history entry i)
     unsigned int used;  // remotes used this update

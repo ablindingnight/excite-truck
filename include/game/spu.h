@@ -1,8 +1,7 @@
 #ifndef GAME_SPU_H
 #define GAME_SPU_H
 
-// Low-level Wii AX/DSP voice and audio output-mode interface (spu.cpp; called by voicesnd, sdmp3, kernel, discerr,
-// homebtn, rjoy and sounddash; mixer and sysconfig use SoundOutputMode).
+// Play Wii sounds and streamed music, set the output mode and send audio to Wii Remote speakers.
 #include "game/common.h"
 
 enum SpuOutputModeCacheState {

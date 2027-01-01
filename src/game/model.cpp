@@ -1,11 +1,19 @@
-// Models (model.cpp): loading and byte-swapping "MODL" ModelInfo resources
-// (elements = display-list prims with their surface lists, plus MRJT/MRBN/SPHL extras), model instances
-// with per-instance texture nodes, and the render queue: surfaces are bucketed per texture node, sorted by
-// priority band and drawn texture by texture.
-// Talks to: texture, drsurf, bonemgr, mrender, gx, res; used by nearly every drawn object.
-// mrModelLoad finds or creates an instance. mrModelDraw tests the bounding
-// sphere before drawing. mrModelUnload releases the node and model info.
-// Draw and unload both skip index -1.
+// Load and draw trucks, scenery and other models. Group visible surfaces that can be
+// drawn together with the same texture.
+// 1. Build drawing commands the first time a model is loaded. Models can include joints,
+//    bones and a sphere around each part for checking whether that part is in view.
+// 2. Copies with the same model and instance number share texture choices. For ordinary
+//    textures, replace names for that instance before looking in the requested folder.
+//    A different folder alone does not give a copy its own textures.
+// 3. Normally, check whether the sphere around the model is in view, then check the
+//    selected parts and their spheres, if present. Group surfaces by texture, surface type
+//    and drawing priority. Within a group, draw the last surface added first.
+// 4. Draw immediately unless gathering several models to draw together. Draw lower priority
+//    numbers first, then sort ties by texture name. Draw one band of priorities at a time
+//    or draw all remaining groups together.
+// 5. Unloading a copy releases one use of both the instance and the model. Free the texture
+//    choices after the last use of the instance and the drawing commands after the last use of the model.
+// Talks to: res, texture, drsurf, bonemgr, mrender, gx, groundvis, trackobj, world.
 #include "game/bonemgr.h"
 #include "game/plainvec.h"
 #include "game/drsurf.h"
@@ -135,7 +143,8 @@ u32 gModelElementMask = 0xFFFFFFFF;  // element mask
 s32 lbl_8055D00C = 1;  // written, never read
 
 
-// The four surface types that are never drawn through texture nodes.
+// Normally skip surface types 4, 6, 9 and 11 when grouping surfaces for drawing.
+// Drawing the whole model with one replacement texture bypasses this exclusion.
 static inline bool IsNeverQueued(u32 type) {
     switch (type) {
     case 4:
@@ -687,8 +696,9 @@ void mrModelFixup(ModelInfo* info, const char* name) {
     }
 }
 
-// Gets the 'MODL' resource called name (missing is fatal); a fresh copy must be version 12 and is fixed up, and
-// the first reference builds its display lists.
+// Load the named model or stop the game if loading fails. When the model needs byte
+// swapping, require file version 12 and convert the model's numbers and file offsets
+// for use in memory. Build the drawing commands on the first load.
 ModelInfo* LoadModelInfo(const char* name) {
     bool swapped;
     bool first;
@@ -778,8 +788,10 @@ int ModelHasTypedSurfs(ModelInfo* info) {
     return 0;
 }
 
-// Returns the index of model's node for inst with one more reference, setting up a new node (spheres, a texture
-// node per surface) when none is in use.
+// Reuse the texture choices for a loaded model with the same instance number.
+// For a new combination, look up the spheres around the parts and prepare textures
+// for each surface, looking in the requested folder for ordinary textures.
+// Count one more use and return the combination's position in the list of loaded models.
 s32 GetOrCreateModelInstance(const char* name, ModelInfo* model, s32 inst, const char* prefix) {
     ModelNode* found = 0;
     ModelNode* empty = 0;
