@@ -1,8 +1,15 @@
-// Random numbers: seven independent Marsaglia "RANMAR" generators (the 177/169/178/53 seeding and
-// a 97-entry lagged table), with integer and float range helpers. Used across AI, effects, and menus.
-// SeedRandomGenerator uses fixed seeds in direct-to-track mode.
-// RandomIntInRange excludes the upper limit when lo is below hi.
-// GetRandomFloatInRange divides an integer from 0 through 99999 by 99999.
+// Supplies seven separate sequences of random choices for computer drivers, effects and menus.
+// Startup gives all seven the same pair of starting numbers, then restarts one of them from the clock.
+// Preparing the camera shake pattern and shuffling the songs on the SD card both draw from that one.
+// Each draw advances one sequence.
+// Race setup uses the clock and a counter to start three of the seven. A race reset starts those
+// three with fresh numbers while recording a replay and reuses the stored numbers otherwise.
+// When the lower limit is smaller than the upper, a whole-number choice can reach the lower limit
+// but stops one short of the upper limit. To choose a fraction of the way between two limits, divide
+// a whole number from 0 through 99,999 by 99,999. This allows either end of the range.
+// Unused: launching straight into a track would replace the requested starting numbers with a fixed pair.
+// Unused: the shutdown step would follow the title screen loop, which never ends. It would do nothing.
+// Talks to: sysinit, app, cmdline, phystask, uidraw, aicar, cammgr, trackmusic.
 #include "game/common.h"
 #include "game/random.h"
 #include "game/cmdline.h"
@@ -73,7 +80,10 @@ f32 GetRandomFloatInRange(int index, f32 lo, f32 hi) {
 // Stripped from ET; only its constant remains.
 f32 RandomZero(void) { return 0.0f; }
 
-// Fills the 97 entry table from the seeds, 24 bits an entry, and sets the counters.
+// Build the 97 starting fractions of a RANMAR sequence from two seeds, one bit at a time, with 24 bits
+// per fraction. Each draw takes the difference between two entries, then adjusts it by a value that
+// steps with every draw. Start the two entries 64 places apart and move both back one place per draw,
+// wrapping each from the first entry to the last.
 void InitializeRandomGenerator(Ranmar* generator, int ij, int kl) {
     int i = (int)(f32)fmod(ij / 177.0f, 177.0) + 2;
     int j = (int)(f32)fmod((f32)ij, 177.0) + 2;

@@ -1,6 +1,13 @@
-// Per-vehicle state blocks: a 164-entry colour table that fades back to neutral, a damage state and a
-// flag block, looked up by vehicle id. Rivals stay off (gRivalsEnabled has no writer), so CarBody::Init drops the
-// block it finds: nothing stores, fades or copies one. Called by: carbody, cardmg, fwd1ea4b4.
+// Sets up truck damage snapshots for race resets and replays. Each snapshot starts with no damage
+// or broken parts and room for 164 dent points. Each point records how far the bodywork should move.
+// Race setup prepares a snapshot for each vehicle in the race list. Truck setup finds the matching
+// snapshot by vehicle number but stops using it because rival tracking stays off. Each truck starts
+// with a fresh snapshot of its own and a copy for replay. A reset restores the truck's own snapshot
+// during play or the copy during replay. Damage taken during play never goes back into the race list.
+// Unused: rival tracking would keep damage in that list after a race. A partial repair would also
+// require a different end-of-race setting, an eligible computer truck and damage above a randomly
+// chosen threshold.
+// Talks to: fwd1ea4b4, carbody, cardmg, carrival.
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
@@ -84,9 +91,11 @@ u8 LerpColorByte(u32 from, u32 to, f32 t) {
     return MIN(channel, 255);
 }
 
-// Unused: rivals are off, so no car keeps a block. Takes dt off the damage (not below min_damage) and moves every
-// colour entry toward neutral (bytes 0 to 2 toward 0x80, byte 3 toward 0) by the fraction
-// 1 - new damage / max(old damage, 0.001); clears the damage state and the 18 flags.
+// Unused: a repair would subtract the requested damage amount down to the truck's minimum damage.
+// Divide the remaining damage by the larger of the old damage and 0.001. Keep that fraction of each
+// dent's displacement from neutral. Round each result and limit it to the range 0 through 255.
+// Neutral is 128 on each axis and zero in the fourth byte. Clear the damage stage and all 18 bytes
+// of joint states. Restoring a truck reads the first 17. Keep the separate record of broken parts.
 void FadeCarStateColors(CarStateBlock* state, f32 dt) {
     CarState* s;
     int i;

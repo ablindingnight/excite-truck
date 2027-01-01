@@ -1,9 +1,13 @@
-// AI catch-up. Runs but does nothing, in every mode: nothing outside this file reads its result (gCatchupState).
-// It reads catchup.val's Easy, Medium and Hard nodes (begin_t, effect_t, speed_factor, compare_car_pct), blends them
-// by AI strength (always 0: Easy's values), and every eighth unpaused tick (TickCatchup) measures player 1's gap to the
-// second-place truck (compare_car_pct is 1.0 in all three), when player 1 is behind it, to derive a speed factor.
-// The push computer trucks get from far behind is aicar.cpp UpdateAiCarControls' (orbit's rj_plon), not this.
-// Talks to: aiskill, deity (positions), phystask, aidriver.
+// Runs but does nothing: the game calculates a catch-up speed multiplier that no truck uses.
+// Race setup selects the Easy settings in catchup.val even on harder difficulties. Every eight
+// unpaused simulation ticks outside scripted interludes, check Player 1's place. With fewer than
+// three racers or with Player 1 in first or second, the multiplier stays at or returns to 1.
+// When Player 1 trails the second-place truck and the game compares times, the multiplier falls
+// from 1 to 0.5 as the gap grows from 0.1 to 1.1 seconds. A race reset restarts the count and
+// restores the multiplier to 1.
+// A separate rule can push a computer truck forward if it trails the player by more than the
+// configured distance, exceeds 100 mph, is below its target speed and is steering nearly straight.
+// Talks to: aidriver, aiskill, phystask, deity, idealline.
 #include <string.h>
 #include "game/common.h"
 #include "game/phystask.h"
@@ -76,10 +80,14 @@ void LoadCatchupValues(Catchup* tbl, s32 n) {
 
 int GetCatchupDistance(f32* dist);
 
-// Finds the car that is gCatchupPlaceFromLast from the back (1 is the last car; the first-place car if there are
-// fewer cars). If player 0 is placed behind it, the rank difference to that car becomes the distance, and the catch-
-// up is active when that distance is under 1000. The speed factor then goes from 1 to the setting's speed_factor as
-// the distance goes from begin to begin + effect (clamped); it is 1 when not active.
+// Count forward from last place to the chosen comparison truck, stopping at the leader if necessary.
+// Use a new gap only when Player 1 has a truck and ranks behind the comparison truck. Record that
+// truck and subtract Player 1's lap number from its lap number. Subtract one more if the comparison
+// truck is earlier along its lap. Multiply a nonzero difference by 500, keeping the sign. For zero,
+// use the absolute time gap in seconds, or zero if the timing comparison is unavailable.
+// Use the new result only if below 1000. Move from 1 to the configured multiplier as the gap grows
+// across the configured interval, holding the end values outside it. With no qualifying new result,
+// ignore any old gap and set the multiplier to 1.
 void UpdateCatchupValue(void) {
     f32 dist;
     gCatchupState.active = 0;
@@ -113,10 +121,12 @@ void UpdateCatchupValue(void) {
     }
 }
 
-// Loads the three levels and blends their four settings between level lvl and the next by frac, both from the race
-// options' AI strength (always 0: lvl 0, frac 0, so the first level's settings). The comparison place counts from
-// the back (1 is the last car): compare rounded and raised to at least 1, then capped at n - 1 (the cap wins). The
-// speed factor is capped at 1.
+// Read Easy, Medium and Hard. Computer strength determines how to blend the starting gap, interval,
+// speed multiplier and share of the field between neighbouring levels. Races use Easy alone.
+// Multiply the number of racers by the comparison share, round and raise the result to at least one.
+// Then limit the count to one fewer than the number of racers. All three shares are 100%, so counting
+// from last place selects second place with two or more racers. With one racer the count is zero
+// and the search stops at the sole truck. Limit the speed multiplier to 1.
 void CalculateCatchupValues(s32 n) {
     Catchup tbl[3];
     s32 lvl;

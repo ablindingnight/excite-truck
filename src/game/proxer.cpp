@@ -1,7 +1,18 @@
-// Tracks pairs of race cars, including player cars. Build shares each pair between the two cars' lists.
-// Update reads ideal-line position, velocity and section flags. Process checks overlap and estimates
-// closing times for qualifying pairs. SortCar sorts one car's list. Unused: UpdateAll (world x and z instead; only
-// packet playback, which never runs, calls it).
+// Lists trucks that computer drivers may try to avoid or pass. The lists include player trucks too.
+// A race reset rebuilds the lists. Each pair shares one record, but one driver can consider the other
+// without the reverse being true. On unpaused ticks the game tracks active trucks along and across
+// the racing line. On odd ticks of the race clock it checks each pair.
+// A pair counts as close if the gap along the lap is under two car lengths and each nose reaches past
+// the other truck's rear, measured in that other truck's direction. This test ignores sideways clearance.
+// Only trucks sharing a course section qualify for either list. Close pairs qualify for avoidance on
+// both lists. The computer still checks speed and sideways clearance before steering away.
+// Passing candidates come first, ordered by time to a gap of one car length. Within five lengths,
+// closing at 2 mph or less, the game uses eight seconds for trucks travelling the same way.
+// The current league supplies the car length for both trucks.
+// Unused: a follow check would predict the other truck's position across the road. The game allows
+// zero follow checks. Replaying recorded simulation snapshots would compare positions and speeds
+// on the ground plane instead of along and across the racing line.
+// Talks to: aidriver, aicar, playcar, phystask, deity, idealline, league, model.
 #include <string.h>
 #include "game/common.h"
 #include "game/model.h"
@@ -93,11 +104,12 @@ void Proxer::Activate(int i) {
 }
 
 
-// Refreshes one car's record from its ideal-line follower: pos.x is the lateral position across the track
-// (road offset plus the car's own), pos.y is the distance along the lap, and vel is the matching speeds.
-// accel is a smoothed (0.8 blend) acceleration of the forward speed (change over the 1/59.94 s frame time). An
-// inactive car
-// has only pos, vel and sec zeroed.
+// For an active truck, add its sideways distance from the racing line to the line's offset at that
+// point between two markers. Add the distance travelled along the segment to the lap distance at
+// the segment's start. Copy the sideways and forward speeds. For acceleration, take 80% of the change
+// in forward speed divided by the tick duration (1/59.94 second) and 20% of the previous acceleration.
+// An inactive truck loses its recorded position, speeds and section but keeps its acceleration.
+// Activation samples the truck, then sets both speeds and acceleration to zero.
 void Proxer::Update(int i) {
     CarRec* r = Rec(i);
     IdealFollower* f = GetDeityCar(i)->Ideal();
@@ -150,12 +162,12 @@ void Proxer::Update(int i) {
 // Switches a car's tracking on or off.
 void Proxer::SetActive(int i, u8 on) { Rec(i)->active = on; }
 
-// Orders this car's pair list so the cars it is closest to reaching come first (see Compare).
+// Puts passing candidates first, then close candidates for avoidance, then the rest of this truck's list.
 void Proxer::SortCar(int i) { Sort(&Rec(i)->table[count * 2], &Proxer::Compare, i); }
 
-// Unused: its only caller, aidriver.cpp UpdateProxer, runs in phystask.cpp's packet-playback branch, never taken.
-// Variant of the update that takes world positions (x, z) and velocities straight from the car bodies,
-// then recomputes every pair's relative velocity, relative position and squared distance.
+// Unused: playback from recorded simulation snapshots would take each truck's horizontal position
+// and velocity directly from its body. For every pair, calculate the differences in position and
+// velocity and the squared distance between the trucks.
 void Proxer::UpdateAll(void) {
     int i;
     int n;
@@ -207,13 +219,20 @@ int DoCarsOverlap(int i, int j) {
 }
 
 
-// The per-frame pair pass. For each pair: relative velocity, relative position (lap-wrapped), whether the cars
-// are close, and the time until one reaches the other. time starts at 123 (close pairs keep it); 8 is a stand-in for
-// within 5 car lengths and not closing faster than 2 mph, and a stored
-// time can be larger than 8.
-// aFlag and bFlag mark the pair for the first and the second car. Close pairs, and cars heading toward each other,
-// get both. For cars going the same way only the trailing car is flagged: when it would reach the other within 8 s,
-// or when it is within five car lengths, even if the gap is not shrinking.
+// Find each pair's relative speed, separation and squared distance. For a gap over half a lap,
+// measure across the finish line unless either course section forbids it. Start with a time of
+// 123 seconds. Without a shared section, neither driver considers the other. In a shared section,
+// close pairs keep that time and qualify for both drivers.
+// For the remaining pairs in a shared section, trucks going opposite ways qualify for both drivers
+// only if converging. Use the time to a gap of one car length.
+// Treat a stopped truck as going the same way as the other truck. For same-direction pairs, measure
+// forward if the first truck has positive speed along the lap and backward otherwise. On a tie the
+// second truck counts as trailing. Only the trailing driver considers passing.
+// Within five car lengths, including exactly five, the pair qualifies even if drawing apart. Use
+// eight seconds unless closing faster than 2 mph. Beyond five lengths, require both a closing speed
+// over 2 mph and a time under eight seconds to reach a gap of one length. For all qualifying pairs
+// closing faster than 2 mph, use the calculated time even if over eight seconds. A calculated time
+// is negative if the gap is already less than one length.
 void Proxer::Process(void) {
     f32 d;
     f32 gap = GetLeague(-1)->carLen;
@@ -307,9 +326,9 @@ void Proxer::Process(void) {
     }
 }
 
-// Pairs flagged for this car sort first. Among those, pairs that are not close come before close ones.
-// Two flagged close pairs tie. Two flagged pairs that are not close sort by time to reach, with differences
-// below 0.01 s tied. Two unflagged pairs tie. A missing pair sorts last.
+// Put this driver's passing candidates first, shortest time to a one-car-length gap first. Treat
+// times less than 0.01 seconds apart as equal. Tie all qualifying close pairs behind them, followed
+// by the remaining pairs, also tied. Leave the empty place for the truck itself last.
 int Proxer::Compare(Pair* pair, Pair* other_pair) {
     if (pair && other_pair) {
         u8 fp = key == pair->a ? pair->aFlag : pair->bFlag;
@@ -408,7 +427,8 @@ void Pair::GetRelativeVelocity(int car, V2* out) {
     }
 }
 
-// Lateral position the other car will have when the pair's time to reach elapses, at its current sideways speed.
+// Unused: a follow check would predict the other truck's position across the road by adding its
+// sideways speed times the pair's stored time to its current sideways position.
 f32 GetPredictedLineX(const NearCar* nearby_car) {
     CarRec* car_record = gProxerPtr->Rec(nearby_car->other);
     f32 t = nearby_car->pair->time;

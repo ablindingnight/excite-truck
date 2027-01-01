@@ -1,6 +1,12 @@
-// Road sounds: per-surface rolling sounds from roadsnd.val, blended by
-// speed with the surface under the car's wheels.
-// Talks to: sound, surftype.
+// Chooses the rolling sound for each player truck. Tire squeal is separate.
+// After a reset each wheel remembers the default road surface until the wheel touches ground.
+// The game takes the highest surface number remembered by any wheel, including wheels in the air.
+// The course can change which sound that surface uses. If none matches, the game asks all rolling sounds to stop.
+// From 5 to 60 mph the requested volume and pitch rise with speed. Each wheel on the ground contributes a
+// quarter of that volume. With all wheels in the air the game still requests a matching loop at zero volume.
+// Runs but does nothing: the startup and race unload routines for rolling sounds are empty.
+// Unused: the empty shutdown routine would run after the title screen loop, which never ends.
+// Talks to: tiresnd, carbody, surftype, sound, valtable, app, raceload.
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
@@ -83,10 +89,11 @@ static inline f32 BlendRoadVolume(f32 speed, f32 lo, f32 hi, f32 firstVol, f32 l
     return Lerp(firstVol, lastVol, Clamp(InvLerp(firstSpeed, lastSpeed, speed), lo, hi));
 }
 
-// The surface is the highest groundH of the 4 wheels (at least 0). Each entry with a voice whose surface matches that
-// surface's soundType loops. Volume is 0.25 times groundedWheels times a ramp from 0 to vol2 to vol3 at
-// speed1, speed2 and speed3. Pitch runs from pitch1 to pitch3 over speed1 to speed3. Voices for other
-// surfaces stop.
+// Start with the default road surface (zero) and take the highest surface number remembered by the four wheels.
+// Then use the course's sound choice for that surface. Request each matching loop and stop the other rolling sounds.
+// At full ground contact the requested volume rises from zero at 5 mph to the sound's middle setting at 20 mph,
+// then to its highest setting at 60 mph. Multiply by the fraction of wheels touching ground.
+// Pitch rises evenly from its 5 mph setting to its 60 mph setting. Outside that range use the nearer end's settings.
 void RoadSound::Update(void) {
     CarBody* c = car;
     f32 hi;
