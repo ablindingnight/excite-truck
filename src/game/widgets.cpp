@@ -194,7 +194,8 @@ struct ModelAxisRangeNew {
     float minimum, maximum;
     // Unused: only the fallback ModelView, which no shipped layout makes, uses it. maximum minus minimum.
     inline float Span() const { return maximum - minimum; }
-    // Interpolates without clamping. ModelView passes 0.5 for each axis to find the box center.
+    // Unused: would measure a fraction of the span from the low end, allowing points beyond either end.
+    // A fraction of one half gives the centre of the box along this axis.
     inline float Lerp(float fraction) const {
         float span = maximum - minimum;
         return minimum + span * fraction;
@@ -205,7 +206,7 @@ struct ModelFitBoundsNew {
     ModelAxisRangeNew x, y, z;
     inline float RadiusNew() const;
 };
-// Returns half the bounding box diagonal for the fallback model viewer, unused by the shipped layouts.
+// Unused: would return half the diagonal of the model's bounding box for the fallback preview.
 inline float ModelFitBoundsNew::RadiusNew() const {
     return 0.5f * (float)sqrt(Sq(z.Span()) + Len2(x.Span(), y.Span()));
 }
@@ -220,12 +221,12 @@ static inline float InlineWidgetInterpolate(float first, float last, float posit
     return first + (position / duration) * (last - first);
 }
 
-// The default "def_ui_model" view a ModelWidget builds when its style names no model: spins a
-// model about Y and fits it to the widget's rectangle. Every member is inline, so the copies follow the TU's code.
+// Unused: without a menu-supplied view, the default preview would fit the model to the preview area and
+// spin it only if the layout specified a nonzero turn period. The shipped menus supply their own views.
 class ModelView : public MenuCustomView { // allocation tag "def_ui_model"
 public:
-    // Starts the model preview at angle zero. Loads the model if present and sets speed to
-    // two pi divided by param0 when nonzero, otherwise zero.
+    // Unused: would start the model at zero rotation and load it if present. With a nonzero turn period in the
+    // layout the model would spin once per period. Zero would leave it still.
     ModelView(UIDesc* desc) {
         resource = -1;
         angle = (0.0f);
@@ -234,14 +235,15 @@ public:
         if (desc->param0) speed = (2.0f * M_PI) / (float)desc->param0;
         matrix.Identity();
     }
-    // Unloads the model if the resource handle differs from -1 and resets the handle to -1.
+    // Unused: would unload a loaded preview model and mark the preview empty.
     virtual ~ModelView(void) {
         if (resource != -1) {
             mrModelUnload(resource);
             resource = -1;
         }
     }
-    // Unloads any current model before checking the new resource. A missing resource leaves the handle at -1.
+    // Unused: would unload the previous model before looking for the next
+    // one. A missing replacement would leave the preview empty.
     virtual void Load(const char* name) {
         if (resource != -1) {
             mrModelUnload(resource);
@@ -249,8 +251,8 @@ public:
         }
         if (ResourceExists(name)) resource = mrModelLoad(name, 0, 0);
     }
-    // Spins the preview model and positions it in front of the camera for
-    // ModelWidget::UpdateViewportDimensions so its bounds fit the viewport.
+    // Unused: would turn a loaded model about its vertical axis if a turn period was set. Even if still,
+    // the model would be centred in front of the camera at a distance that fits its box in the preview area.
     virtual void Update(int x, int y, int width, int height, float delta) {
         if (resource != (-1)) {
             angle += speed * delta;
@@ -281,7 +283,7 @@ public:
             matrix.pos.z -= center.z;
         }
     }
-    // Draws a loaded model with its fitted matrix. Shipped model widgets use custom views instead.
+    // Unused: would draw the loaded model at the angle and distance calculated for the preview.
     virtual void Draw(void) {
         if (resource != -1) DrawWholeModel(resource, &matrix);
     }
@@ -461,25 +463,28 @@ int UIWidget::AddNotify(int key, void* value, int bytes) {
 // Unused reconstruction for the retained panic string about removing an unknown notification.
 void WidgetNotifyRemoveUnknown(void) { GamePanic("Widget: Removing unknown notification"); }
 
-// Would move focus forward on Tab in a text input. Shipped layouts have no such widget.
+// Unused: Tab in a text entry box would ask the window to focus the next control.
 void UIWidget::FocusNext(void) {
     window->FocusNextWidget();
 }
-// Drops the window's current focus after the unused control-binding dialog returns.
+// Unused: if the control assignment dialog could open, returning from it would clear the window's focus.
+// The dialog needs cancel.lyt, which is missing.
 void UIWidget::ClearWindowFocus(void) {
     window->UpdateFocus(0);
 }
-// Would move text input focus backward on Tab with key 0xfd held. This input path is unused.
+// Unused: Tab would ask for the previous eligible control only if the game detected a second key held down.
+// The game never records a held key for this test.
 void UIWidget::FocusPrev(void) {
     window->FocusPrevWidget();
 }
-// Remembers the press point and starts dragging.
+// Unused: would remember the press position and start dragging the window.
 void UIDragArea::PressPrimary(int x, int y) {
     offsetX = -x;
     dragging = 1;
     offsetY = -y;
 }
-// While dragging, moves the window by the pointer's move since the press.
+// Unused: during a drag, would add the pointer's displacement from the
+// original press to the window's current position.
 void UIDragArea::PointerMove(int x, int y) {
 
     Window* window = this->window;
@@ -531,7 +536,7 @@ void UILabel::FitToText(void) {
     MoveTo(newLeft, newTop);
     SetSize(newRight - newLeft, newBottom - newTop);
 }
-// Copies the text, watches one byte at the flag pointer and fits the label to the text.
+// Unused: would copy the check box text, watch the one-byte setting and fit the label to its text.
 CheckBox::CheckBox(int x, int y, const char* text, bool* flag, int style_id)
     : UILabel(x, y, 0, style_id, 0, 0) {
     strcpy(this->text, text);
@@ -540,7 +545,7 @@ CheckBox::CheckBox(int x, int y, const char* text, bool* flag, int style_id)
     FitToText();
 }
 
-// Leaves every key unhandled. The shipped layouts contain no check boxes.
+// Unused: no shipped layout has a check box. It would leave all keys unhandled.
 int CheckBox::HandleKey(int key) {
     return UIWidget::HandleKey(key);
 }
@@ -801,8 +806,9 @@ void ArtWidget::Draw(void) {
         break;
     }
 }
-// Unused, like every BackWidget method: no shipped layout has widget kind 34. Open overwrites flag250, flag251,
-// option and amount with 1, 1, 1 and 30. The constructor also passes amount as the base widget's integer kind.
+// Unused: would keep the texture name and use the whole-number part of the supplied distance as the control type.
+// Opening would request spin, drift, a single copy of the texture across the background and a distance of 30 units.
+// A saved background with the same name would restore its previous motion and distance.
 BackWidget::BackWidget(const char* textureName, unsigned char a, unsigned char b, int option, float amount)
     : UIWidget(0, 0, 0, 0, (int)amount) {
     this->textureName = textureName;
@@ -834,7 +840,7 @@ void BackWidget::Close(void) {
     FreeBackground(active);
     active = 0;
 }
-// An image button for one choice of the watched int: value is this button's choice number.
+// Unused: would give this picture button a choice number and watch the selection if supplied.
 RadioButton::RadioButton(int x, int y, int value, void* watched, UIImage* child)
     : UIImageButton(x, y, 0, 0, 0, child) {
     this->watched = (int*)watched;
@@ -843,23 +849,23 @@ RadioButton::RadioButton(int x, int y, int value, void* watched, UIImage* child)
 }
 // Unused: no shipped layout has a radio button (kinds 14 and 15). Returns UIWidget::HandleKey's 0.
 int RadioButton::HandleKey(int key) {return UIWidget::HandleKey(key);}
-// Like RadioButton; the tab whose value equals the watched int shows its window group and the other tabs hide theirs.
+// Unused: would give this tab a choice number, watch the selection if supplied and track when the menu opens. The
+// selected tab would show its group and the others would hide theirs.
 TabButton::TabButton(int x, int y, int value, void* watched, UIImage* child) : UIImageButton(x, y, 0, 0, 0, child) {
     this->watched = (int*)watched;
     this->value = value;
     if (watched) AddNotify(0, watched, 4);
     AddNotify(1, GetUiWindowOpenedFlag(), 1);
 }
-// PropertyChanged(2, 0) shows or hides the window groups at once; then resets the menu cursor and focuses the tab
-// when it is the selected one.
+// Unused: would show or hide this tab's group immediately, reset the menu cursor and focus this tab if selected.
 void TabButton::Open(void) {
     PropertyChanged(2, 0);
     window->ResetMenuCursor();
 
     if (*watched == value) window->UpdateFocus(this);
 }
-// Shows the window group of this tab when the watched value equals it, else hides it (over 0.3 seconds, at once for
-// mode 2).
+// Unused: would show this tab's group when selected and hide it otherwise,
+// instantly on opening and over 0.3 seconds on later changes.
 void TabButton::PropertyChanged(int mode, void*) {
 
     if (*watched == value)
@@ -868,7 +874,8 @@ void TabButton::PropertyChanged(int mode, void*) {
         window->HideGroup(value, mode == 2 ? (0.0f) : (0.3f));
     Refresh();
 }
-// Bit 0 is set for the selected tab and bit 1 once the window has opened.
+// Unused: would request the first picture, advancing one picture for selection and two more once any menu
+// window had opened. Closing a window would not undo that second advance.
 int TabButton::Frame(void) {
     unsigned char observed = *GetUiWindowOpenedFlag();
     int mode = 0;
@@ -877,7 +884,8 @@ int TabButton::Frame(void) {
     if (watched && *watched == value) selected = 1;
     return (selected != 0) | mode;
 }
-// Draws the tab's image, at 0.3 times the opacity unless the window has opened or the tab is selected.
+// Unused: would draw the tab at 30 percent of the current opacity if unselected before the first window opened.
+// The game marks the window open before opening its controls, so the tab would use the current opacity.
 void TabButton::Draw(void) {
     FullDrawStatePrefix state;
     const FullDrawStatePrefix* live = GetTopUIContext();
@@ -893,7 +901,8 @@ void TabButton::Draw(void) {
 }
 // Unused: IButton, gText, RadioButton and TabButton all override it, and no plain UIImageButton is made. Returns 0.
 int UIImageButton::Frame(void) {return 0;}
-// Once the window has opened, Up focuses the previous widget and Down the next; other keys go to the widget.
+// Unused: once a menu had opened, Up and Down would ask the window to focus the previous or next visible,
+// enabled control that accepts focus. Other keys would go unhandled.
 int TabButton::HandleKey(int key) {
     if (*GetUiWindowOpenedFlag()) {
         switch (key) {
@@ -907,7 +916,7 @@ int TabButton::HandleKey(int key) {
     }
     return UIWidget::HandleKey(key);
 }
-// Sizes the button to its image and starts it inactive with a repeat period of 0.3.
+// Unused: would size the arrow to its picture and start it unpressed with a 0.3-second repeat interval.
 UIArrowButton::UIArrowButton(int x, int y, gArtSet* handle)
     : UIWidget(x, y, x + GetImageWidth(handle), y + GetImageHeight(handle), 0) {
     this->handle = handle;
@@ -915,15 +924,16 @@ UIArrowButton::UIArrowButton(int x, int y, gArtSet* handle)
     elapsed = (0.0f);
     period = (0.3f);
 }
-// Selects the canvas and queries the picture count twice, then once more if the second result is positive.
+// Unused: would select the canvas and check the picture count twice, then
+// once more if the second count was positive. It would draw nothing.
 void UIArrowButton::DrawCanvas(void* context) {
     SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
     GetImagePictureCount(handle);
     int result = GetImagePictureCount(handle);
     if (result > 0) GetImagePictureCount(handle);
 }
-// Draws picture 0 normally, 2 when hovered and 3 when hovered and pressed (1 instead of 3 when the image has 3
-// pictures); the picture number is then taken modulo the picture count, when the image has pictures.
+// Unused: would draw the first picture normally, the third under the pointer and the fourth when also pressed. A
+// three-picture image would use the second for that press. Picture numbers wrap when the count is positive.
 void UIArrowButton::Draw(void) {
     int mode;
     if (hovered)
@@ -936,8 +946,8 @@ void UIArrowButton::Draw(void) {
     int y = gLayoutHeight / 2 - top;
     DrawImageFrame(handle, mode, (float)x, (float)y, (0.0f));
 }
-// While pressed and hovered, repeats Step as the period runs out, the period getting shorter each time (at most 11
-// steps a frame); otherwise the period is 0.3 seconds.
+// Unused: holding the arrow under the pointer would speed up repeats after each step, up to 11 steps per update.
+// An update with the arrow released or the pointer off it would reset the interval to 0.3 seconds.
 void UIArrowButton::Update(void) {
     if (active && hovered) {
         elapsed -= GetUIFrameTime();
@@ -956,7 +966,7 @@ void UIArrowButton::Update(void) {
         period = (0.3f);
     }
 }
-// Keeps the float pointer, range, option count and direction for Step.
+// Unused: would keep the setting, its limits, the number of choices and the direction of the step.
 ArrowBtn::ArrowBtn(int x, int y, float* watched, int option, int mode, gArtSet* handle, float low, float high)
     : UIArrowButton(x, y, handle) {
     this->watched = watched;
@@ -966,8 +976,8 @@ ArrowBtn::ArrowBtn(int x, int y, float* watched, int option, int mode, gArtSet* 
     this->mode = mode;
 }
 
-// Moves the value by mode steps of (high - low) / (option - 1), rounds it to a multiple of the step (counted from 0)
-// and keeps it between low and high.
+// Unused: would space the choices evenly between the limits and move one step in the arrow's direction. To snap the
+// value, it would count steps from zero, add one half, drop the fraction, convert back and apply the limits.
 void ArrowBtn::Step(void) {
     float step = (high - low) / (float)(option - 1);
     *watched += (float)mode * step;
@@ -975,7 +985,7 @@ void ArrowBtn::Step(void) {
     if (*watched < low) *watched = low;
     if (*watched > high) *watched = high;
 }
-// Stores the watched integer's address, the limits and the step size.
+// Unused: would keep the whole-number setting, its limits and the step size.
 IntArrowBtn::IntArrowBtn(int x, int y, int* watched, int low, int high, int step, gArtSet* handle)
     : UIArrowButton(x, y, handle) {
     this->watched = watched;
@@ -983,8 +993,8 @@ IntArrowBtn::IntArrowBtn(int x, int y, int* watched, int low, int high, int step
     this->high = high;
     this->step = step;
 }
-// Adds the step. The range is low to high - 1 (high is exclusive). Going past either end wraps around only when high
-// - low is 2; otherwise it stops at the end.
+// Unused: would add the step, keeping the result between the lower limit and one below the upper limit. Passing
+// either end would wrap for a two-choice range and stop at that end otherwise.
 void IntArrowBtn::Step(void) {
     bool wrap = high - low == 2;
     *watched += step;
@@ -1001,13 +1011,14 @@ void IntArrowBtn::Step(void) {
             *watched = low;
     }
 }
-// No US layout builds a scroll bar. Stores the viewport and direction for the arrow step.
+// Unused: would link the arrow to the visible part of the list and remember which way to scroll.
 ScrollBtn::ScrollBtn(int x, int y, ListViewport* state, int direction, gArtSet* handle)
     : UIArrowButton(x, y, handle) {
     this->direction = direction;
     this->state = state;
 }
-// Scrolls the list one row down for direction 1, else one row up.
+// Unused: would move the first visible row one place down for the forward
+// arrow or up otherwise, stopping at the first row or the last full page.
 void ScrollBtn::Step(void) {
     if (direction == 1) {
         SetListViewport(state, state->start + 1);
@@ -1040,13 +1051,14 @@ int StaticText::Frame(void) {
     if (value) return *value;
     return 0;
 }
-// Fill a rectangle on the canvas with a flat color.
+// Unused: would fill the rectangle on the canvas with one solid colour.
 void ColorRect::DrawCanvas(void* context) {
     SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
     FillCanvasRect(rectX, rectY, rectW, rectH, color);
 }
 
-// No game call uses this overload. CreateWidgetFromDesc uses the UIDesc constructor below.
+// Unused: would make a plain label at the supplied coordinates. The menu
+// builds styled labels from layout descriptions instead.
 CustomText::CustomText(int x, int y, const char* label, int* value, int width)
     : StaticText(x, y, label, 8, value, width) {}
 
@@ -1110,14 +1122,14 @@ void CustomText::Draw(void) {
     UILabel::Draw();
     if (pose) PopUIContext();
 }
-// One column of a table widget: reads cells from the provider.
+// Unused: would set up one column of the hidden Single Race statistics table using the supplied table and layout.
 Column::Column(UIDesc* desc, UITable* provider, int column) : UIWidget(desc) {
     InitWidget(desc->dx, desc->dy, provider, column, desc->style, desc->flags, desc->offColor, desc->param2,
                desc->onColor, desc->highlightColor, (int)desc->scale, desc->field84);
 }
 
-// The Column constructor calls this to allocate the column's text style,
-// record its alignment offsets and subscribe to table change updates.
+// Unused: would set the column's text style and alignment, watch for table
+// changes and tell the table how many rows fit.
 void Column::InitWidget(int width, int height, UITable* table, int columnIndex, const char* font, int flags,
                         int value, int unused, int first, int second, int lineHeight, int third) {
     int horizontal = 0;
@@ -1153,7 +1165,7 @@ void Column::InitWidget(int width, int height, UITable* table, int columnIndex, 
     AddNotify(0, &table->changes, 4);
     table->SetVisible(height / lineHeight);
 }
-// Releases the column's style record and any image it holds.
+// Unused: would release the column's text style and any icon image it held.
 Column::~Column(void) {
     ReleaseUIStyleRecord(style_id);
     if (image) ReleaseImage(image);
@@ -1188,12 +1200,14 @@ void Column::Draw(void) {
         y += rowHeight;
     }
 }
-// Unused because no RichCaption is created. Selects the canvas and draws the formatted label at left, top.
+// Unused: would select the canvas and format the caption at the control's top left. Drawing the letters
+// would require a bitmap font and a canvas that accepts the font's pictures. Without a font the game
+// would try an empty character drawing step.
 void RichCaption::DrawCanvas(void* context) {
     SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
     DrawTextWithFormatting(renderer, 0, 9, left, top, label);
 }
-// Shows *value * scale + bias through a printf format, and refreshes when the value changes.
+// Unused: would scale the watched number, add the offset and format the result for the label, repeating on changes.
 Numeric::Numeric(int x, int y, float* value, float scale, const char* format, float bias, int style_id)
     : UILabel(x, y, 0, style_id, 0, 0), value(value) {
     this->scale = scale;
@@ -1203,8 +1217,8 @@ Numeric::Numeric(int x, int y, float* value, float scale, const char* format, fl
     AddNotify(0, value, 4);
     UpdateText();
 }
-// Formats value * scale + bias with the format, puts the locale's decimal separator in place of the periods, and
-// resizes the widget to the text.
+// Unused: would format the scaled number plus its offset, replace periods
+// with the local decimal separator and resize the label to fit.
 void Numeric::UpdateText(void) {
     sprintf(text, format, *value * scale + bias);
     ReplacePeriodsWithSeparator(text);
@@ -1213,8 +1227,8 @@ void Numeric::UpdateText(void) {
 }
 // Unused: no shipped layout has a float number (kind 6). Rebuilds the text.
 void Numeric::PropertyChanged(int, void*) {UpdateText();}
-// CreateWidgetFromDesc builds a spin control here, watching target's
-// backing buffer when non-empty and formatting its initial text.
+// Unused: would position the arrows, watch the option's value if it has any
+// stored bytes and format its initial text.
 SpinCtl::SpinCtl(int x, int y, OptionValue* target, int style_id, int left, int right, int lineY)
     : UILabel(x, y, 0, style_id, 0, 0), target(target) {
     this->arrowLeftX = left;
@@ -1228,16 +1242,17 @@ SpinCtl::SpinCtl(int x, int y, OptionValue* target, int style_id, int left, int 
     focus = 0;
     token = MakeWidgetToken(x, y);
 }
-// Spin and choice controls become menu entries when the controller uses menu focus: the window hands back a cursor
-// pointer, and the widget is selected while the cursor equals its token.
+// Unused: with menu navigation enabled, would join the menu and watch the
+// cursor. The control would be selected when the cursor points to its entry.
 void SpinCtl::OnAddedToWindow(void) {
     if (JoyUsesMenuFocus()) {
         focus = window->AddMenuEntry(token, this);
         AddNotify(1, focus, 4);  // watch four bytes
     }
 }
-// Draws the label and, if the two arrow positions differ, an arrow at each end, each only when the target can still
-// go that way; the arrows are in their highlighted picture while this control has focus.
+// Unused: would draw the label. If the arrow positions differed, the game would request each arrow only
+// if the value could move that way. Selection would request the second picture instead of the first.
+// The arrow images are missing, so both requests would show the same substitute picture.
 void SpinCtl::Draw(void) {
     UILabel::Draw();
     if (this->arrowLeftX != this->arrowRightX) {
@@ -1255,14 +1270,15 @@ void SpinCtl::Draw(void) {
 }
 // Unused: no shipped layout has a spin control (kind 9). Rebuilds the text.
 void SpinCtl::PropertyChanged(int, void*) {UpdateText();}
-// Formats the target's value into the text and resizes the widget.
+// Unused: would format the current option value and resize the label to fit.
 void SpinCtl::UpdateText(void) {
     target->Format(text, 80);
     FitToText();
     WidgetMarkDirty(this);
 }
-// Only while focused: Right increases and Left decreases the target (the key sound is muted when the value did not
-// change); Up and Down move the menu selection when the window has more than one entry.
+// Unused: while selected, Right and Left would try to raise and lower the
+// value. A tiny or zero change in the fraction of the range would silence the
+// key sound. With several entries, Up and Down would ask to move the cursor.
 int SpinCtl::HandleKey(int key) {
     if (!focus) return 0;
     if (token != *focus) return 0;
@@ -1291,12 +1307,12 @@ int SpinCtl::HandleKey(int key) {
     }
     return 0;
 }
-// Selects label frame 1 only when this spin control owns the menu cursor. Shipped layouts omit it.
+// Unused: would request the selected label style when the cursor points here and the normal style otherwise.
 int SpinCtl::Frame(void) {
     return !focus ? 0 : *focus == token;
 }
-// CreateWidgetFromDesc uses this for a spin control. It positions the label
-// and arrows and reads the current option text.
+// Unused: would place the option's label on the left or right, set the two arrow positions, read the current option
+// text and start with the arrows hidden.
 SpinText::SpinText(int x, int y, OptionValue* target, int style_id, int left, int right, int lineY, const char* label,
                    int alignment)
     : UILabel(x, y, 0, style_id, 0, 0), target(target) {
@@ -1321,14 +1337,18 @@ SpinText::SpinText(int x, int y, OptionValue* target, int style_id, int left, in
     focus = 0;
     token = MakeWidgetToken(x, y);
 }
-// When the pads use menu focus, adds itself to the window's menu entries.
+// Unused: with menu navigation enabled, would join the window's menu and watch the cursor.
 void SpinText::OnAddedToWindow(void) {
     if (JoyUsesMenuFocus()) {
         focus = window->AddMenuEntry(token, this);
         AddNotify(1, focus, 4);
     }
 }
-// Draws the text, the label on its side (0 left, 1 right) and, with showArrows, the arrows at each end like SpinCtl.
+// Unused: would draw the value in its normal style and place any separate label on the side the layout specifies.
+// The game would request arrows only during adjustment and only if their horizontal positions differed.
+// Each direction would need an available step. With the cursor here, the game would request the selected
+// style for the separate label and the second picture for each arrow drawn. Both arrow images are missing,
+// so the substitute picture would look the same with or without selection.
 void SpinText::Draw(void) {
     UILabel::Draw();
     int selected = 0;
@@ -1352,19 +1372,17 @@ void SpinText::Draw(void) {
 }
 // Unused: no shipped layout has a spin control (kind 9). Rebuilds the text.
 void SpinText::PropertyChanged(int, void*) {UpdateText();}
-// Formats the target's value into the text and resizes the widget.
+// Unused: would format the current option value and resize the label to fit.
 void SpinText::UpdateText(void) {
     target->Format(text, 80);
     FitToText();
     WidgetMarkDirty(this);
 }
-// Unused: on the selected control, Confirm would switch between moving the cursor
-// and adjusting the value. Back would leave adjustment and otherwise go to the menu.
-// Outside adjustment, direction keys would request a cursor move in a menu with
-// several entries. During adjustment, Right would increase the value and Left would
-// decrease it. Silence the key sound if the fraction of the range covered barely
-// changes or stays the same. Show an arrow only while adjusting, with separate
-// positions for the two arrows and a step available in that arrow's direction.
+// Unused: on the selected control, Confirm would switch between moving the cursor and adjusting the value.
+// Back would end adjustment or, if already outside adjustment, go unhandled by this control. Outside adjustment,
+// direction keys would request a cursor move in a menu with several entries. During adjustment, Right would try
+// to increase the value and Left to decrease it. The key sound would be muted if the step covered a negligible
+// fraction of the range or left the value unchanged.
 int SpinText::HandleKey(int key) {
     if (!focus) return 0;
     if (token != *focus) return 0;
@@ -1416,19 +1434,20 @@ int SpinText::HandleKey(int key) {
 }
 // Unused: no shipped layout has a spin control (kind 9). Returns 0.
 int SpinText::Frame(void) {return 0;}
-// Initializes the arrow button and stores its direction and target option.
+// Unused: would set up the arrow and remember its direction and the option it adjusts.
 SpinArrow::SpinArrow(int x, int y, gArtSet* handle, int direction, OptionValue* target)
     : UIArrowButton(x, y, handle), direction(direction) {
     this->target = target;
 }
-// Increases the target for a positive direction, else decreases it.
+// Unused: would try to raise the option for a positive direction and lower it otherwise.
 void SpinArrow::Step(void) {
     if (direction > 0)
         target->Inc();
     else
         target->Dec();
 }
-// A slider over an option value (the provider), drawn with HGSlider.img and the HGTab.img marker.
+// Unused: would watch the option if it has any stored bytes and request HGSlider.img for the bar
+// and HGTab.img for the marker. Both are missing, so both requests would get the same substitute image.
 SpinSldr::SpinSldr(int x, int y, int dx, int dy, OptionValue* provider) : UIWidget(x, y, x + dx, y + dy, 0) {
     this->provider = provider;
     active = 0;
@@ -1441,18 +1460,20 @@ SpinSldr::SpinSldr(int x, int y, int dx, int dy, OptionValue* provider) : UIWidg
     markerWidth = GetImageWidth(marker);
     savedFrac = (-1.0f);
 }
-// Releases the spin slider's background and marker images.
+// Unused: would release the slider background and marker pictures.
 SpinSldr::~SpinSldr(void) {
     ReleaseImage(background);
     ReleaseImage(marker);
 }
-// An int-to-float conversion that is never used, as in the game. Its purpose is unknown.
+// Unused: would select the canvas, read the option's fraction and convert the marker's travel distance to a
+// floating-point number. The purpose of that conversion is unknown. This step would draw nothing.
 void SpinSldr::DrawCanvas(void* context) {
     SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
     provider->GetFrac();
     float span = (float)(Width() - markerWidth);
 }
-// Draws the background and the marker, placed along the width (minus the marker's width) by the provider's fraction.
+// Unused: would draw the bar and position the marker according to the option's fraction of the range,
+// subtracting the marker's width from the distance available. Both would use the substitute image.
 void SpinSldr::Draw(void) {
     float x = (float)(left - gLayoutWidth / 2);
     float y = (float)(gLayoutHeight / 2 - top);
@@ -1464,8 +1485,8 @@ void SpinSldr::Draw(void) {
     CalculateScreenPosition(&x, &y, pixel, top + 3);
     DrawImageFrame(marker, 0, x, y, (0.0f));
 }
-// The first press remembers the current fraction. A press more than 32 pixels outside the slider puts that fraction
-// back; otherwise the fraction follows the press position (0 to 1).
+// Unused: the first press would save the current fraction. Moving more than 32 pixels beyond any edge would restore
+// it. Otherwise the marker centre would follow the horizontal press position within the slider's limits.
 void SpinSldr::PressPrimary(int x, int y) {
     if (!active) {
         active = 1;
@@ -1482,17 +1503,16 @@ void SpinSldr::PressPrimary(int x, int y) {
         provider->SetFrac(Clamp(ratio, 0.0f, 1.0f));
     }
 }
-// Recomputes an active spin slider's fraction while dragging. No shipped layout starts this drag.
+// Unused: while dragging, would update the option's fraction from the pointer position.
 void SpinSldr::PointerMove(int x, int y) {
     if (active) PressPrimary(x, y);
 }
-// Unused pointer release. Applies the final position if active, then clears active. No cursor events arrive.
+// Unused: would apply the final pointer position if dragging and then end the drag.
 void SpinSldr::ReleasePrimary(int x, int y) {
     PointerMove(x, y);
     active = 0;
 }
-// Watches the integer supplied by the widget factory and formats
-// the initial label with its scale and bias before the first change.
+// Unused: would watch the whole-number setting and format its initial label with the supplied scale and offset.
 IntNumeric::IntNumeric(int x, int y, int* value, float scale, const char* format, float bias, int style_id)
     : UILabel(x, y, 0, style_id, 0, 0) {
     this->value = value;
@@ -1503,8 +1523,8 @@ IntNumeric::IntNumeric(int x, int y, int* value, float scale, const char* format
     AddNotify(0, value, 4);
     UpdateText();
 }
-// Formats bias + value * scale, rounded to an integer, puts the locale's decimal separator in place of the periods,
-// and resizes the widget.
+// Unused: would scale the number and add the offset, then add one half and drop the fraction. It would format the
+// integer, replace periods with the local decimal separator and resize the label.
 void IntNumeric::UpdateText(void) {
     float number = bias + (float)*value * scale;
     sprintf(text, format, (int)((0.5f) + number));
@@ -1514,8 +1534,8 @@ void IntNumeric::UpdateText(void) {
 }
 // Unused: no shipped layout has an int number (kind 7). Rebuilds the text.
 void IntNumeric::PropertyChanged(int, void*) {UpdateText();}
-// CreateWidgetFromDesc and CustomMulti use this to index the packed choice
-// strings and watch the selected value.
+// Unused: would find the start of each choice in the supplied text and watch which one is selected.
+// Both the plain and styled selectors would use this list.
 Multi::Multi(int x, int y, int* value, const char* list, int style_id, int first, int second, int arrow_y)
     : UILabel(x, y, 0, style_id, 0, 0) {
     this->first = first;
@@ -1533,7 +1553,7 @@ Multi::Multi(int x, int y, int* value, const char* list, int style_id, int first
     focus = 0;
     token = MakeWidgetToken(x, y);
 }
-// When the pads use menu focus, adds itself to the window's menu entries.
+// Unused: with menu navigation enabled, would join the window's menu and watch the cursor.
 void Multi::OnAddedToWindow(void) {
     if (JoyUsesMenuFocus()) {
 
@@ -1541,15 +1561,16 @@ void Multi::OnAddedToWindow(void) {
         AddNotify(1, focus, 4);
     }
 }
-// Picture frame: 0 without focus, 1 when selected, 4 when disabled (with menu focus).
+// Unused: would request the first label frame without a menu cursor. With a cursor it would request the fifth when
+// disabled, the second when selected and enabled, and the first otherwise.
 int Multi::Frame(void) {
 
     if (!focus) return 0;
     if (enabled) return *focus == token;
     return 4;
 }
-// Only while focused: Right goes to the next choice and Left to the previous one, both wrapping around; Up and Down
-// move the menu selection when the window has more than one entry.
+// Unused: while selected, Right and Left would cycle forward and backward through the choices, wrapping at both
+// ends. With several menu entries, Up and Down would ask to move to the previous or next entry.
 int Multi::HandleKey(int key) {
 
     if (!focus) return 0;
@@ -1584,8 +1605,9 @@ int Multi::HandleKey(int key) {
 }
 // Unused: no Multi is built (no string choice widget ships and no layout names a choices style). Frees choices.
 Multi::~Multi(void) {delete[] choices;}
-// Draws the label and, when the two arrow positions differ (first != second), an arrow at each (highlighted while
-// focused), their height scaled by the current context's height scale.
+// Unused: would draw the label and request both arrows if their positions differed. The menu's vertical
+// scale would set their heights. Selection would request the second picture for each arrow.
+// Both arrow images are missing, so the substitute picture would look the same with or without selection.
 void Multi::Draw(void) {
     float x;
     float y;
@@ -1618,7 +1640,8 @@ void Multi::Draw(void) {
                             (float)GetImageWidth(secondImage), secondHeight);
     }
 }
-// Fills the widget black while it has focus, then draws the label.
+// Unused: would fill the box with black when selected, then ask the canvas to draw the label. The canvas
+// skips the letters when the style has a text font. Supplying text without that font would stop the game.
 void Multi::DrawCanvas(void* context) {
     SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
     if (focus && token == *focus) {
@@ -1632,7 +1655,7 @@ void Multi::DrawCanvas(void* context) {
 void Multi::PressPrimary(int, int) {}
 // Unused: no Multi is built. Rebuilds the text.
 void Multi::PropertyChanged(int, void*) {UpdateText();}
-// Sets the text to the current choice ("???" when the value is out of range) and resizes the widget.
+// Unused: would show the selected choice or "???" for an out-of-range selection and resize the label to fit.
 void Multi::UpdateText(void) {
     int choice = *value;
     if (choice >= 0 && choice < count)
@@ -1642,8 +1665,8 @@ void Multi::UpdateText(void) {
     FitToText();
     WidgetMarkDirty(this);
 }
-// CreateWidgetFromDesc supplies a custom font and colors for this selector.
-// Both states use the same colors and the selector resizes to fit the text.
+// Unused: would fit the selector to its text, using the supplied font and the
+// same colours for both selection states.
 CustomMulti::CustomMulti(int x, int y, int* value, const char* list, const char* first, int second, int third,
                          int fourth)
     : Multi(x, y, value, list, 8, 0, 0, 0) {
@@ -1818,8 +1841,8 @@ void MutableMulti::Draw(void) {
         }
     }
 }
-// Sizes the rows and columns and watches the selection and list additions.
-// With a viewport, sets its total and page size, watches it and scrolls to the selection.
+// Unused: would size the rows and columns and watch the selection and list additions. For a scrolling list it would
+// also set the total and page size, watch for scrolling and bring the selection into view.
 ListBox::ListBox(int x, int y, int width, int height, StringList* list, int* selected, ListViewport* view)
     : UIWidget(x, y, x + width, y + height, 0) {
     active = 0;
@@ -1841,7 +1864,9 @@ ListBox::ListBox(int x, int y, int width, int height, StringList* list, int* sel
     AddNotify(0, selected, 4);
     AddNotify(0, &list->added, 4);
 }
-// The row under the pointer is the first visible row plus (y - top - 2) / rowHeight.
+// Unused: while pressed, would count rows from two pixels below the top and limit the choice to the list.
+// If the resulting row lay outside the visible page of a scrolling list, the game would select the row
+// at the nearest edge of the page and start scrolling in that direction.
 void ListBox::PointerMove(int unusedX, int y) {
     direction = 0;
     if (active) {
@@ -1874,8 +1899,8 @@ void ListBox::PointerMove(int unusedX, int y) {
         }
     }
 }
-// While scrolling (direction set), every 0.15 seconds moves the view one row that way and puts the selection on the
-// first or last row shown.
+// Unused: while scrolling, would move the view by one row every 0.15 seconds, selecting the first row shown when
+// moving up or the last when moving down. Stopping would reset the timer.
 void ListBox::Update(void) {
     UIWidget::Update();
     if (view && direction) {
@@ -1892,8 +1917,8 @@ void ListBox::Update(void) {
     } else
         this->elapsed = (0.0f);
 }
-// Draws the visible rows from the view's start in style 7, the selected row on a gray fill; entries flagged by the
-// list are drawn as disabled.
+// Unused: would fill the selected row in grey and ask for the list style on each visible row, with the
+// disabled setting for marked entries. The canvas skips the letters with the supplied list font.
 void ListBox::DrawCanvas(void* context) {
     int drawY;
     int drawX;
@@ -1921,7 +1946,8 @@ void ListBox::DrawCanvas(void* context) {
         DrawStyledCanvasText(7, drawX + 2, drawY + row * rowHeight + 2, label, selected | disabled);
     }
 }
-// Draws the visible rows from the view's start in style 7; the selected row highlighted, flagged entries disabled.
+// Unused: would draw each visible row with the list's button picture and text, requesting the selected
+// appearance for the current row and the disabled appearance for marked entries.
 void ListBox::Draw(void) {
     int y;
     int x;
@@ -1941,8 +1967,9 @@ void ListBox::Draw(void) {
         DrawStyledText(7, x + 2, y + row * rowHeight + 2, 0, 0, 0, label, selected | disabled, 0, (1.0f));
     }
 }
-// Up and Down move the selection by one, Page Up and Page Down by a page (scrolling the view too), Home and End to
-// the first and last entry; the view then follows the selection.
+// Unused: Up and Down would step one row within the list. Home and End would select the first and last rows.
+// Page Up and Page Down need a scrolling view and would move the selection and view by up to one page.
+// A scrolling view would keep the selection in sight.
 int ListBox::HandleKey(int key) {
 
     switch (key) {
@@ -1980,7 +2007,7 @@ int ListBox::HandleKey(int key) {
     }
     return 0;
 }
-// Scrolls the view so that the selected row is shown.
+// Unused: would scroll just enough to bring the selected row into view if the list can scroll.
 void ListBox::ScrollToSelection(void) {
     if (!view) return;
     if (*selected > view->start + view->page - 1) {
@@ -1991,14 +2018,15 @@ void ListBox::ScrollToSelection(void) {
     }
 }
 
-// Unused constructor. This reconstruction passes the list and selection to ListBox and stores the dimensions.
+// Unused: would set up the list and selection without a scrolling view and save the drop-down's dimensions.
 DropdownList::DropdownList(int x, int y, int w, int h, StringList* list, int* selected)
     : ListBox(x, y, w, h, list, selected, 0) {
     width = w;
     height = h;
 }
 
-// While open, draws the list just below the widget (moved there for the draw), then the closed box.
+// Unused: while open, would draw the list three pixels below the box, then restore the box's size and position.
+// Open or closed, the box would be grey. The empty character drawing routine would leave the selected label blank.
 void DropdownList::DrawCanvas(void* context) {
     if (active) {
         MoveTo(left, bottom + 3);
@@ -2021,8 +2049,7 @@ void DropdownList::DrawCanvas(void* context) {
     sprintf(buffer, "%-*s `", columns, label ? label : "");
     DrawDebugText(left + 1, top + 1, buffer, gColorBlack);
 }
-// CreateWidgetFromDesc binds the input buffer here. The cursor starts at
-// the end of the text after any requested clear.
+// Unused: would watch the supplied text and start the cursor at its end after any requested clear.
 Input::Input(int x, int y, int width, int height, char* buffer, int capacity, int stride, int font, bool clear)
     : UIWidget(x, y, x + width, y + height + 3, 0) {
     if (clear) buffer[0] = 0;
@@ -2045,13 +2072,14 @@ Input::Input(int x, int y, int width, int height, char* buffer, int capacity, in
 // Unused reconstruction for the retained GetLine panic string about an invalid row.
 void WidgetGetLineBadRow(int row) { GamePanic("GetLine: bad row %d", row); }
 
-// Releases the first input image and releases the second only if present.
+// Unused: would release the cursor image and, if present, the background image.
 Input::~Input(void) {
     ReleaseImage(first);
     if (second) ReleaseImage(second);
 }
-// For the second image (if any) only sets clip strips through DrawClippedImageH, which draws nothing itself; then
-// draws the text clipped to the widget, and a yellow cursor line at the text cursor while focused.
+// Unused: would clip drawing to the box without drawing the optional background. With a text font the canvas
+// would skip the letters. A focused box would draw a yellow cursor line only if the canvas accepts pixel drawing.
+// Without a text font, trying to draw the text would stop the game.
 void Input::DrawCanvas(void* context) {
     int cursorX;
     int cursorY;
@@ -2075,7 +2103,8 @@ void Input::DrawCanvas(void* context) {
     }
     ResetCanvasClip((gxCanvas*)context);
 }
-// Draws the second image (if any) and the text, and a yellow cursor bar at the text cursor while focused.
+// Unused: would draw the text, adding a yellow cursor bar at the insertion point only when the box had focus.
+// Before the text, a box with a background would draw the substitute picture because slider.img is missing.
 void Input::Draw(void) {
     if (second) {
         float x = (float)(left - gLayoutWidth / 2);
@@ -2094,12 +2123,14 @@ void Input::Draw(void) {
         DrawColoredQuad(0xffffff00u, x, y - (3.0f), (1.0f) + x, (3.0f) + (y - height), (0.0f));
     }
 }
-// Unused pointer press. Finds the nearest text cursor using local coordinates and marks the input dirty if shown.
+// Unused: would find the nearest text position from the press relative to the
+// box, move the cursor there and mark the box for refresh if visible.
 void Input::PressPrimary(int x, int y) {
     cursor = FindNearestCharacterIndex(font, buffer, x - left, y - top);
     WidgetMarkDirty(this);
 }
-// Marks the input dirty if shown, then calls HandleKey with zero to recheck the cursor against the buffer.
+// Unused: would mark a visible box for refresh and run the key check without
+// a key press to keep the cursor within the text.
 void Input::PropertyChanged(int, void*) {
     WidgetMarkDirty(this);
     HandleKey(0);
@@ -2189,7 +2220,7 @@ int Input::HandleKey(int key) {
     }
     return 1;
 }
-// Gets the binding text, watches 16 bytes at the binding pointer and fits the label to the text.
+// Unused: would look up the assigned control's name, watch the 16-byte assignment and fit the label to the name.
 CDetect::CDetect(int x, int y, const char* action, Binding* value, int style_id)
     : UILabel(x, y, 0, style_id, 0, 0), action(action) {
     this->value = value;
@@ -2197,7 +2228,7 @@ CDetect::CDetect(int x, int y, const char* action, Binding* value, int style_id)
     AddNotify(0, value, 16);
     FitToText();
 }
-// Control-detect field: shows the text of the binding being set.
+// Unused: would update the label to show the current control assignment.
 void CDetect::PropertyChanged(int, void*) {
     GetBindingText(buffer, 24, value);
     WidgetMarkDirty(this);
@@ -2215,8 +2246,8 @@ int UpdateKeyDetect(int* result) {
     }
     return 0;
 }
-// Opens the "cancel.lyt" dialog (title "Set Control") and waits for a binding; when one is found (result -2) its text
-// becomes the widget's text. Focus is cleared afterwards.
+// Unused: would try to open Set Control, but the game lacks cancel.lyt. With that dialog available, accepting a new
+// assignment would update the label. Returning from the dialog would clear focus.
 void CDetect::ReleasePrimary(int, int) {
     ResetInputBindState();
 
@@ -2236,8 +2267,8 @@ void CDetect::ReleasePrimary(int, int) {
     ClearWindowFocus();
     WidgetMarkDirty(this);
 }
-// CreateWidgetFromDesc binds the slider to a value and range here. It stores
-// the sign of the rate separately and makes room for the background.
+// Unused: would watch the slider value, keep the limits and store the sign of the number of settings separately.
+// The slider would make room for the substitute picture because slider1.img is missing.
 Slider::Slider(int x, int y, int width, int height, float* value, float minimum, int rate, float maximum)
     : UIWidget(x, y, x + width, y + height, 0) {
     this->value = value;
@@ -2259,7 +2290,7 @@ Slider::Slider(int x, int y, int width, int height, float* value, float minimum,
     focus = 0;
     token = MakeWidgetToken(x, y);
 }
-// When the pads use menu focus, adds itself to the window's menu entries.
+// Unused: with menu navigation enabled, would join the menu and watch the cursor.
 void Slider::OnAddedToWindow(void) {
     if (JoyUsesMenuFocus()) {
         focus = window->AddMenuEntry(token, this);
@@ -2273,7 +2304,8 @@ static inline void SliderCommit(Slider* self, float value, float old) {
     *self->value = value;
     if (FAbs(*self->value - old) <= FLT_EPSILON) SuppressKeySound();
 }
-// Handles keys only while selected; they step between rate evenly spaced values from minimum to maximum.
+// Unused: while selected, Right and Left would step through evenly spaced values between the limits. A tiny or zero
+// change would silence the key sound. With several entries, Up and Down would ask to move the cursor.
 int Slider::HandleKey(int key) {
     if (!focus) return 0;
     if (token != *focus) return 0;
@@ -2306,8 +2338,8 @@ int Slider::HandleKey(int key) {
     }
     return 0;
 }
-// While dragging and within 20 pixels of the slider, sets the value from the pointer's x relative to the slider's
-// left edge (oldX), snapped to rate - 1 steps between minimum and maximum.
+// Unused: during a drag inside the padded area, would measure from the original left edge, snap to the evenly
+// spaced settings and stop at the limits.
 void Slider::PointerMove(int x, int y) {
     if (dragging && InDragArea(x, y)) {
         float raw = minimum + ((((float)(x - oldX)) * (maximum - minimum)) / ((float)(oldWidth - (oldWidth / rate))));
@@ -2323,13 +2355,14 @@ void Slider::PointerMove(int x, int y) {
         *this->value = value;
     }
 }
-// Unused drag test. Pads the original bounds by 20 on all sides and excludes the new right and bottom edges.
+// Unused: would extend the original drag area by 20 pixels on all sides, excluding the new right and bottom edges.
 int Slider::InDragArea(int x, int y) {
     return x >= oldX - 20 && x < oldX + oldWidth + 20 && y >= oldY - 20 &&
            y < oldY + oldHeight + 20;
 }
-// Only sets clip strips, through DrawClippedImageH (which draws nothing itself), for the background and the marker,
-// the marker's strip (Width() - 11) times the value's place between minimum and maximum wide.
+// Unused: would set and restore clipping for the background and marker without drawing either picture.
+// To get the marker's clipping width, subtract 11 pixels from the slider width, then multiply by the
+// current fraction of the range.
 void Slider::DrawCanvas(void* context) {
     SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
     UIWidget::DrawCanvas(context);
@@ -2341,8 +2374,8 @@ void Slider::DrawCanvas(void* context) {
     DrawClippedImageH((gxCanvas*)context, background, Left(), Top(), Width(), selected);
     DrawClippedImageH((gxCanvas*)context, marker, this->left + 5, this->top + 5, fill, selected);
 }
-// Draws the background and the marker, the marker cropped to a fill of (Width() - 11) times the value's place between
-// minimum and maximum.
+// Unused: would draw the background and crop the marker to show the value's progress from minimum to maximum. Full
+// width for the marker would be the slider width minus 11 pixels.
 void Slider::Draw(void) {
     int span = Width() - 11;
     int fill;
@@ -2492,8 +2525,8 @@ void SimpleSlider::OnAddedToWindow(void) {
         AddNotify(1, focus, 4);
     }
 }
-// CreateWidgetFromDesc binds the slider to a four-byte integer from minimum to maximum - 1.
-// The slider takes its height from slider1.img when that image is available.
+// Unused: would watch a four-byte integer from the minimum to one below the upper limit.
+// The slider would take its height from the substitute picture because slider1.img is missing.
 IntSlider::IntSlider(int x, int y, int width, int height, int* value, int minimum, int maximum)
     : UIWidget(x, y, x + width, y + height, 0), value(value) {
     this->minimum = minimum;
@@ -2508,20 +2541,21 @@ IntSlider::IntSlider(int x, int y, int width, int height, int* value, int minimu
     focus = 0;
     token = MakeWidgetToken(x, y);
 }
-// Releases the integer slider's background and marker images.
+// Unused: would release the whole-number slider's background and marker images.
 IntSlider::~IntSlider(void) {
     ReleaseImage(background);
     ReleaseImage(marker);
 }
-// When the pads use menu focus, adds itself to the window's menu entries.
+// Unused: with menu navigation enabled, would join the menu and watch the cursor.
 void IntSlider::OnAddedToWindow(void) {
     if (JoyUsesMenuFocus()) {
         focus = window->AddMenuEntry(token, this);
         AddNotify(1, focus, 4);
     }
 }
-// Only while focused: Right adds 1 up to maximum - 1 and Left subtracts 1 down to minimum (the key sound is muted at
-// the end); Up and Down move the menu selection when the window has more than one entry.
+// Unused: while selected, Right would add one and Left subtract one. Trying to
+// pass either end would silence the key sound. The range ends one below the
+// upper limit. With several entries, Up and Down would ask to move the cursor.
 int IntSlider::HandleKey(int key) {
     if (!focus) return 0;
     if (token != *focus) return 0;
@@ -2553,8 +2587,8 @@ int IntSlider::HandleKey(int key) {
     }
     return 0;
 }
-// Starts dragging and sets the value from the press position along the track (width - 10), between minimum and
-// Limit().
+// Unused: would start a drag and set the integer from the press position along the track, inset five pixels at each
+// end. The value would stay between the minimum and one below the upper limit.
 void IntSlider::PressPrimary(int x, int unused) {
     dragging = 1;
     int left = this->left;
@@ -2566,17 +2600,18 @@ void IntSlider::PressPrimary(int x, int unused) {
     if (value >= limit) value = limit;
     *this->value = value;
 }
-// Unused pointer release. Applies the final position if dragging, then clears dragging.
+// Unused: would apply the final pointer position if dragging and then end the drag.
 void IntSlider::ReleasePrimary(int x, int y) {
     PointerMove(x, y);
     dragging = 0;
 }
-// Reuses the press calculation to update an integer drag, including its final sample. This slider is unused.
+// Unused: while dragging, would use the same calculation as the initial press
+// to update the integer, including on release.
 void IntSlider::PointerMove(int x, int y) {
     if (dragging) PressPrimary(x, y);
 }
-// Only sets clip strips, through DrawClippedImageH (which draws nothing itself), for the background and the marker,
-// the marker's strip (Width() - 11) * (value - minimum) / (maximum - minimum - 1) wide.
+// Unused: would set and restore clipping without drawing either picture. The marker's clipping width would
+// grow from zero at the minimum to eleven pixels less than the slider width at the last allowed value.
 void IntSlider::DrawCanvas(void* context) {
     SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
     int span = Width() - 11;
@@ -2586,7 +2621,8 @@ void IntSlider::DrawCanvas(void* context) {
     DrawClippedImageH((gxCanvas*)context, background, Left(), Top(), Width(), selected);
     DrawClippedImageH((gxCanvas*)context, marker, this->left + 5, this->top + 5, fill, selected);
 }
-// Draws the background and the marker, the marker stretched to the same fill as in DrawCanvas.
+// Unused: would draw the background and stretch the marker across the filled part of the bar. The fill runs from
+// zero at the minimum to the slider width less 11 pixels at the last allowed value.
 void IntSlider::Draw(void) {
     float height;
     int span = Width() - 11;
@@ -2600,13 +2636,15 @@ void IntSlider::Draw(void) {
     height = (float)GetImageHeight(marker);
     DrawImageWithParams(marker, selected, (5.0f) + x, y - (5.0f), (0.0f), (float)fill, height);
 }
-// Draws its canvas at the widget's position.
+// Unused: would copy the stored canvas to the control's top left on another canvas.
+// A direct copy to the display would draw nothing because the display copy step is empty.
 void CanvasWidget::DrawCanvas(void* context) {
     SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
     CopyCanvasToCurrent(canvas, left, top);
 }
-// Scroll bar for a list view (total rows, first row shown, page size), vertical or horizontal, with track and thumb
-// images.
+// Unused: would request the track and thumb for a horizontal or vertical scroll bar and watch the list's
+// row count, first visible row and page size. All four pictures are missing, so each request would get
+// the same substitute image.
 ScrollBar::ScrollBar(int x, int y, int width, int height, ListViewport* view, int horizontal)
     : UIWidget(x, y, x + width, y + height, 0) {
     if (!horizontal) {
@@ -2628,7 +2666,9 @@ ScrollBar::ScrollBar(int x, int y, int width, int height, ListViewport* view, in
     AddNotify(0, view, 12);
     this->dragging = 0;
 }
-// Start dragging: pressing the thumb keeps the grab offset, pressing the track outside it pages toward the press.
+// Unused: pressing the thumb would start a drag and remember where the pointer grabbed it. A press elsewhere
+// on the track would request a scroll towards the press. The step is the thumb length plus five pixels,
+// converted to rows and limited by the ends of the list.
 void ScrollBar::PressPrimary(int x, int y) {
     dragging = 1;
     float ratio;
@@ -2676,8 +2716,8 @@ void ScrollBar::PressPrimary(int x, int y) {
         }
     }
 }
-// While dragging, sets the list's first row from the pointer position plus the grab offset along the bar (vertical or
-// horizontal), scaled by the total over the bar's length.
+// Unused: while dragging, would add the grab offset to the pointer position along the bar, then multiply
+// by the number of rows divided by the bar length. Scrolling would stop at the first or last full page.
 void ScrollBar::PointerMove(int x, int y) {
     if (dragging) {
         if (horizontal == 0) {
@@ -2692,7 +2732,7 @@ void ScrollBar::PointerMove(int x, int y) {
         }
     }
 }
-// Ends a scrollbar drag without changing the last viewport position. Shipped layouts have no scrollbars.
+// Unused: would end the drag without moving the list again.
 void ScrollBar::ReleasePrimary(int, int) {
     dragging = 0;
 }
@@ -2836,7 +2876,8 @@ int UICustomControl::GetGroup(void) {
 // `result`. Its shared class declaration is in game/menustate.h.
 void UICustomControl::Finish(int result) { SetWidgetWindowResult(result); }
 
-// Menu grid (pull-down menu bar): a header bar, each menu's label and, for the picked menu, its list of entries.
+// Unused: would draw a blue menu bar and a white list below the chosen menu, with a black strip for the
+// selected row. The menu and row labels would stay blank because the character drawing routine is empty.
 void MenuGrid::DrawCanvas(void* context) {
     SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
     int l = left;
@@ -2863,14 +2904,14 @@ void MenuGrid::DrawCanvas(void* context) {
     }
 }
 
-// Starts the press and picks the cell under the pointer.
+// Unused: would start a press and check which menu or item is under the pointer.
 void MenuGrid::PressPrimary(int x, int y) {
     active = 1;
     PointerMove(x, y);
     WidgetMarkDirty(this);
 }
-// Picks the cell under the pointer and, when a table entry and an item are picked, runs the item's callback and sets
-// the window result to its context (when there is no callback or it returns true). The pick is cleared.
+// Unused: would check the release position and clear the selection afterwards. With a menu and item selected, the
+// window would take the item's result unless the item's action rejected the choice.
 void MenuGrid::ReleasePrimary(int x, int y) {
     PointerMove(x, y);
     active = 0;
@@ -2883,8 +2924,8 @@ void MenuGrid::ReleasePrimary(int x, int y) {
     item = -1;
     WidgetMarkDirty(this);
 }
-// While pressed: in the first 10 pixels it picks the table entry under x (50 pixels wide each); below that, inside
-// the picked entry's width, it picks the list item under y (10 pixels high each), else none.
+// Unused: while pressed in or above the 10-pixel header, the pointer would choose among 50-pixel-wide menus. Below
+// the header it would pick a 10-pixel row under the chosen menu or clear the item outside that list.
 void MenuGrid::PointerMove(int x, int y) {
     int left;
     int menu;
@@ -2956,25 +2997,27 @@ IButton::IButton(void* context, int x, int y, int dx, int dy, UIImage* child, in
     unknown255 = 0;
     active = 0;
 }
-// Gets the font by path and keeps the supplied label pointer.
+// Unused: would load the font named by the style and keep a reference to the supplied label.
 gTextImage::gTextImage(const char* path, const char* label) {
     resource = gTextGetFont(path);
     text = label;
 }
 // Does nothing; the image base destructor's inline body again (the shipped game keeps uiapi.cpp's copy).
 inline UIImage::~UIImage(void) {}
-// Releases the style font of a text image. Unused: only text naming a .gtx file builds one, and no menu has such text.
+// Unused: would release the style font. The menu would need to supply label
+// text containing .gtx to create this text image.
 gTextImage::~gTextImage(void) {
     ReleaseGTextFont(resource);
 }
-// Draws the text in the prefix's font at (x, y).
+// Unused: would draw the label in the style's font at the supplied position.
 void gTextImage::Draw(int x, int y, int, unsigned int) {
     float screen_x, screen_y;
     CalculateScreenPosition(&screen_x, &screen_y, x, y);
     float zero = (0.0f);
     PrintfGText(resource, -1, 9, screen_x, screen_y, zero, "%s", text);
 }
-// Sets left and top to x and y. Right is x plus text width and bottom is x plus font height.
+// Unused: would start the rectangle at the supplied position. The right edge would use the horizontal position plus
+// the text width. The bottom would also use the horizontal position, adding the font height.
 void gTextImage::Rect(int x, int y, int* left, int* top, int* right, int* bottom) {
     *left = x;
     *top = y;
@@ -2982,15 +3025,15 @@ void gTextImage::Rect(int x, int y, int* left, int* top, int* right, int* bottom
     // bottom is x + height, not y + height, as in the game (RETAIL_BUGS).
     *bottom = x + GetGTextFontHeight(resource);
 }
-// Acquires the art set for a bitmap radio button or tab. Neither control occurs in the shipped layouts.
+// Unused: would load the art for a picture-based radio button or tab. No shipped layout uses either control.
 ArtImage::ArtImage(const char* path) {
     image = gArtGet(path);
 }
-// Drops the art reference only if acquisition succeeded. The owning bitmap controls are unused.
+// Unused: would release the art if loading succeeded.
 ArtImage::~ArtImage(void) {
     if (image) gArtForget(image);
 }
-// Draws the given picture of the image at (x, y), if there is an image.
+// Unused: would draw the requested picture at the supplied position if the art was available.
 void ArtImage::Draw(int x, int y, int unused, unsigned int p_frame) {
     int frame = p_frame;
     if (image) {
@@ -3000,7 +3043,9 @@ void ArtImage::Draw(int x, int y, int unused, unsigned int p_frame) {
         DrawArtPictureAtPosition(image, frame, screen_x, screen_y, zero);
     }
 }
-// The rectangle starts at (x, y); without an image it is 10 by 10, else as wide as the first picture.
+// Unused: would start the rectangle at the supplied position. With no image at all the box would be
+// a 10-pixel square. With an image, even a substitute, the game would add the first picture's width
+// and height to the horizontal position to get the right and bottom edges respectively.
 void ArtImage::Rect(int x, int y, int* left, int* top, int* right, int* bottom) {
     *left = x;
     *top = y;
@@ -3067,7 +3112,7 @@ int ImgImage::Hit(int x, int y, int testX, int testY) {
 int ImgImage::Frames(void) {
     return GetImagePictureCount(handle);
 }
-// A list of strings drawn on a circle (radius from the layout); the layout names the font, and a missing font panics.
+// Unused: would take the circle radius and font name from the layout. Failure to load the font would stop the game.
 CircleList::CircleList(UIDesc* desc, void* list) : UIWidget(desc), list((StringList*)list) {
     font = gTextGetFont(desc->name);
     if (!font) GamePanic("Widget CircleList: Invalid font %s", desc->name);
@@ -3077,8 +3122,8 @@ CircleList::CircleList(UIDesc* desc, void* list) : UIWidget(desc), list((StringL
 }
 // Unused: no shipped layout has a circle list (kind 35). Releases its font.
 CircleList::~CircleList(void) {ReleaseGTextFont(font);}
-// Draws the list's entries around a circle of the given radius, one character at a time along it, with gaps that fill
-// out the circumference; the whole ring turns with the time at its rate (fixed at 0.2094 in the constructor).
+// Unused: would draw a nonempty list one character at a time around the circle, dividing the remaining space evenly
+// between entries. The whole ring would turn at 0.2094 radians per second.
 void CircleList::Draw(void) {
     int count;
     int i2;
@@ -3128,8 +3173,8 @@ void CircleList::Draw(void) {
         DeleteUIContext(dst);
     }
 }
-// CreateWidgetFromDesc builds this bottom navigation bar, loading uifnt.gtx
-// and caching up to 33 labels, group masks, availability flags and widths.
+// Unused: would load uifnt.gtx and keep the labels, widths, menu groups and
+// availability of up to 33 entries in the bottom bar.
 BottomBar::BottomBar(int x, int y, const StringList* list, int* selectedInput)
     : UIWidget(x, y, 0, 0, 0), selected(selectedInput) {
     count = list->used;
@@ -3160,7 +3205,7 @@ BottomBar::BottomBar(int x, int y, const StringList* list, int* selectedInput)
     locked = false;
     RefreshNavSelection();
 }
-// Releases the bottom bar's font and clears the font pointer.
+// Unused: would release the bottom bar's font and clear the reference to it.
 BottomBar::~BottomBar(void) {
     ReleaseGTextFont(font);
     font = 0;
@@ -3217,8 +3262,8 @@ void BottomBar::Draw(void) {
     u32 color = GetSelectionColor(selected);
     DrawColoredText(labels[selected], font, (2.0f) + selectedX, y - (2.0f), color, 12, scale, (0.0f), (1.0f));
 }
-// Moves the selection to the next available item to the right, or if there is none, to the first available one from
-// the left.
+// Unused: would choose the next available entry to the right, wrapping to the
+// left end. Without another available entry the selection would stay put.
 void BottomBar::SelectNext(void) {
     int current = *selected;
     int i = current + 1;
@@ -3236,8 +3281,8 @@ void BottomBar::SelectNext(void) {
         }
     }
 }
-// Moves the selection to the next available item to the left, or if there is none, to the last available one from the
-// right.
+// Unused: would choose the next available entry to the left, wrapping to the
+// right end. Without another available entry the selection would stay put.
 void BottomBar::SelectPrev(void) {
     int current = *selected;
     for (int step = 1; current - step >= 0; step++) {
@@ -3255,8 +3300,9 @@ void BottomBar::SelectPrev(void) {
         }
     }
 }
-// The colour of item index: translucent gray 0xE6969696 when locked, else gray 0xFF9F9F9F, white if available, or
-// 0xFFFFD03F when it is the selected one at pulse 1.
+// Unused: locked labels would be translucent grey (0xE6969696). Otherwise available
+// labels would be white and the rest grey (0xFF9F9F9F). After the first update the
+// selection would override both unlocked colours with gold (0xFFFFD03F).
 u32 BottomBar::GetSelectionColor(int index) {
     if (locked) return 0xe6969696u;
     u32 color = 0xff9f9f9fu;
@@ -3264,14 +3310,14 @@ u32 BottomBar::GetSelectionColor(int index) {
     if (index == *selected && (1.0f) == pulse) color = 0xffffd03fu;
     return color;
 }
-// Runs the widget update and sets pulse to 1, enabling the selected entry's gold color.
+// Unused: after the usual update, would enable the selected label's gold colour for an unlocked bar.
 void BottomBar::Update(void) {
     UIWidget::Update();
     pulse = (1.0f);
 }
 // Unused: no shipped layout has a bottom bar or bar tab (kinds 36, 37). Does nothing; 5 BottomBar calls.
 void BottomBar::RefreshNavSelection(void) {}
-// Unless locked: Left selects the previous available item and Right the next.
+// Unused: unless locked, Left would select the previous available entry and Right the next.
 int BottomBar::HandleKey(int key) {
     if (locked) return 0;
     switch (key) {
@@ -3284,35 +3330,37 @@ int BottomBar::HandleKey(int key) {
     }
     return 0;
 }
-// Would mute all tab labels. No US layout has a BarTab and the window open flag stays set after opening.
+// Unused: would dim all labels and block Left and Right on the bottom bar. Once a window opens, the game stays
+// marked as having opened a window, so drawing a tab bar would leave it unlocked.
 void BottomBar::Lock(void) {
     locked = 1;
 }
-// Restores availability and selection colors on opening or drawing an open tab bar. Shipped layouts omit it.
+// Unused: would restore the normal label colours and allow changes of selection.
 void BottomBar::Unlock(void) {
     locked = 0;
 }
-// Returns the original list size for the unused tab bar's group visibility loop.
+// Unused: would return the original list length so the tab bar could visit each entry's group.
 int BottomBar::Count(void) {
     return count;
 }
-// Looks up the group to show for the selected tab or hide for another tab. This tab control is unused.
+// Unused: would identify the group to show for the selected tab or hide for another tab.
 int BottomBar::GetGroup(int index) {
     return groups[index];
 }
-// No US layout builds a bar tab. Would watch the optional selection and the window-open flag.
+// Unused: would watch the selection if supplied and track when the menu opens.
 BarTab::BarTab(int x, int y, void* model, int* watched)
     : BottomBar(x, y, (const StringList*)model, watched), watched(watched) {
     if (watched) AddNotify(0, watched, 4);
     AddNotify(1, GetUiWindowOpenedFlag(), 1);
 }
-// Shows or hides the window groups at once (PropertyChanged(2, 0)), unlocks the selection and resets the menu cursor.
+// Unused: would show the selected tab's group and hide the others immediately, unlock the bar and reset the cursor.
 void BarTab::Open(void) {
     PropertyChanged(2, 0);
     Unlock();
     window->ResetMenuCursor();
 }
-// Show the window group of the selected tab and hide the others; mode 2 does it at once, otherwise over 0.3 s.
+// Unused: would show the selected tab's group and hide the others, instantly
+// on opening and over 0.3 seconds for later changes.
 void BarTab::PropertyChanged(int mode, void*) {
     Window* window;
     for (int i = 0; i < Count(); i++) {
@@ -3330,7 +3378,8 @@ void BarTab::PropertyChanged(int mode, void*) {
     }
     WidgetMarkDirty(this);
 }
-// Once the window has opened, Right selects the next item and Left the previous; other keys go to the widget.
+// Unused: after the menu opened, Right would select the next available entry
+// and Left the previous one. Other keys would go unhandled.
 int BarTab::HandleKey(int key) {
     if (*GetUiWindowOpenedFlag()) {
         switch (key) {
@@ -3344,7 +3393,7 @@ int BarTab::HandleKey(int key) {
     }
     return UIWidget::HandleKey(key);
 }
-// Unlocks the selection once the window has opened, else locks it, then draws the bar.
+// Unused: would lock the bar until the menu opened and unlock it thereafter, then draw the bar.
 void BarTab::Draw(void) {
     if (*GetUiWindowOpenedFlag())
         Unlock();
@@ -3354,8 +3403,8 @@ void BarTab::Draw(void) {
 }
 // Unused: no shipped layout has a bar tab (kind 37). Returns 1.
 int BarTab::CanFocus(void) {return 1;}
-// Loads the image named in the description (if any) and takes its screen position; width and height are both the
-// description's dx, and param0 is the index to match against the list (the context).
+// Unused: would load the named image and place it at the layout position, using the specified width for both sides
+// of a square. The first layout setting would identify the list choice for this image.
 MenuImage::MenuImage(UIDesc* desc, void* context) : UIWidget(desc) {
     CalculateScreenPosition(&x, &y, desc->x, desc->y);
     choice = desc->param0;
@@ -3370,13 +3419,13 @@ MenuImage::MenuImage(UIDesc* desc, void* context) : UIWidget(desc) {
     asset = CreateIdentityUIContext();
     list = (CycleList*)context;
 }
-// Releases the image and deletes its context.
+// Unused: would release the image if present and discard its drawing settings.
 MenuImage::~MenuImage(void) {
     if (image) ReleaseImage(image);
     image = 0;
     DeleteUIContext(asset);
 }
-// Draws the image, when there is one, at opacity 1 - fade when that is above 0.
+// Unused: would draw a loaded image when its opacity, one minus the fade amount, is positive.
 void MenuImage::Draw(void) {
     asset->alpha = (1.0f) - fade;
     float zero = (0.0f);
@@ -3389,7 +3438,8 @@ void MenuImage::Draw(void) {
         PopUIContext();
     }
 }
-// Sets fade to 0 when this image's index is the list's current one, else to 1.
+// Unused: would set the fade amount to zero for the current choice and one
+// for all others, so only the current choice would show.
 void MenuImage::Update(void) {
     if (choice == list->cur)
         fade = (0.0f);
@@ -3465,7 +3515,8 @@ void MovieWidget::UpdateBackground(void) {
 void MovieWidget::Draw(void) {
     if (movie) RenderMovieInfo(movie, x, y, width, height);
 }
-// Loads the layout's image from uibig.res when the widget is made.
+// Unused: would request the layout's background image from uibig.res. The game rejects names longer than
+// 15 characters including the *uibig.res/ prefix. A missing image within that limit would get a substitute.
 DynamicLoadBackground::DynamicLoadBackground(UIDesc* desc) : UIWidget(desc) {
     CalculateScreenPosition(&x, &y, desc->x, desc->y);
     width = (float)desc->dx;
@@ -3475,16 +3526,17 @@ DynamicLoadBackground::DynamicLoadBackground(UIDesc* desc) : UIWidget(desc) {
     image = gxGetImage(path);
     if (!image) DebugPrint("Couldn't load the image %s", path);
 }
-// Releases the dynamically loaded image if present and clears its pointer.
+// Unused: would release the background if loaded and clear the reference to it.
 DynamicLoadBackground::~DynamicLoadBackground(void) {
     if (image) ReleaseImage(image);
     image = 0;
 }
-// Draws frame zero of the loaded background at its layout size. Shipped layouts omit this background widget.
+// Unused: would draw the first picture of a loaded background at the position and size in the layout.
 void DynamicLoadBackground::Draw(void) {
     if (image) DrawImageWithParams(image, 0, x, y, (0.0f), width, height);
 }
-// A button that fades; the top bit of the layout's param0 picks the mode. It takes a callback and a frame pointer.
+// Unused: would keep the button action and read the starting picture number if supplied. The top bit of the
+// layout's fade setting would choose whether an inactive button stays visible.
 FadeButton::FadeButton(void* context, UIDesc* desc, int (*callback)(void*), int* frame) : UIWidget(desc) {
     CalculateScreenPosition(&this->x, &this->y, desc->x, desc->y);
     this->width = (float)desc->dx;
@@ -3513,14 +3565,14 @@ FadeButton::FadeButton(void* context, UIDesc* desc, int (*callback)(void*), int*
     this->image = gxGetImage(path);
     if (!this->image) DebugPrint("Couldn't load the image %s", path);
 }
-// Releases the image and deletes its two contexts.
+// Unused: would release any loaded picture and discard both sets of drawing settings.
 FadeButton::~FadeButton(void) {
     if (image) ReleaseImage(image);
     image = 0;
     DeleteUIContext(scope);
     DeleteUIContext(asset);
 }
-// Adds itself to the window's menu entries and watches the focus.
+// Unused: would join the menu, watch the cursor and immediately check whether the button is selected.
 void FadeButton::OnAddedToWindow(void) {
     focus = window->AddMenuEntry(token, this);
     AddNotify(0, focus, 4);
@@ -3559,8 +3611,8 @@ void FadeButton::Update(void) {
     }
     UIWidget::Update();
 }
-// Becomes active when it gets the focus; when it loses it, it goes inactive and fades out. Notes the time and the
-// current alpha.
+// Unused: gaining selection would activate the button. Losing selection would start reducing the stored opacity,
+// but the picture would immediately use its inactive appearance. Each change would save the time and opacity.
 void FadeButton::PropertyChanged(int, void*) {
     if (!active && token == *focus) {
         fadingOut = 0;
@@ -3572,7 +3624,8 @@ void FadeButton::PropertyChanged(int, void*) {
     fadeStart = GetElapsedSeconds();
     fadeFromAlpha = alpha;
 }
-// Draws the image at opacity 0.5 when disabled, alpha when active, else 1 in mode 1 or 0.
+// Unused: would draw a loaded button at half opacity when disabled. Otherwise a selected button would use its
+// changing opacity and an unselected one would be fully visible or invisible according to the layout.
 void FadeButton::Draw(void) {
     if (image) {
         if (!enabled)
@@ -3590,8 +3643,8 @@ void FadeButton::Draw(void) {
         PopUIContext();
     }
 }
-// Only while focused: Enter runs the callback and, when it returns true (or there is none), sets the window result to
-// the context; Up and Down move the menu selection.
+// Unused: while selected, Confirm would run the button's action if present and give the window the button's result
+// unless the action rejected it. Up and Down would ask to move the cursor to the previous or next entry.
 int FadeButton::HandleKey(int key) {
     if (!focus) return 0;
     if (token != *focus) return 0;
@@ -3609,7 +3662,8 @@ int FadeButton::HandleKey(int key) {
     }
     return 0;
 }
-// Enter, Up and Down, unless another entry has the focus.
+// Unused: would request Confirm, Up and Down unless the cursor points
+// elsewhere. Acting on a key would still require selection.
 int FadeButton::WantsKey(int key) {
     if (focus && token != *focus) return 0;
     return key == kKeyEnter || key == kKeyUp || key == kKeyDown;
@@ -3774,7 +3828,8 @@ void TextBox::Draw(void) {
     }
     if (owned) PopUIContext();
 }
-// A rolling list of buttons: the count (1 to 3) comes from the layout, and lines are the font height plus 5 apart.
+// Unused: would space the rolling rows one font height plus five pixels apart. When the list has focus,
+// the layout chooses how many rows on each side stay partly visible at rest, from one to three.
 ButtonList::ButtonList(CycleList* list, UIDesc* desc) : UIWidget(desc), list(list) {
     font = gTextGetFont("uifnt.gtx");
     count = MinI(MaxI(desc->param0, 1), 3);
@@ -3810,7 +3865,7 @@ ButtonList::ButtonList(CycleList* list, UIDesc* desc) : UIWidget(desc), list(lis
     focus = 0;
     token = MakeWidgetToken(left, top);
 }
-// Frees the rows and releases the font.
+// Unused: would free the rolling rows and release the font if loaded.
 ButtonList::~ButtonList(void) {
     if (rows) delete[] rows;
     rows = 0;
@@ -3818,15 +3873,15 @@ ButtonList::~ButtonList(void) {
     font = 0;
     list = 0;
 }
-// Adds the button list to the window menu and watches the focus value under notification key 1.
+// Unused: would join the menu and watch its cursor for changes of selection.
 void ButtonList::OnAddedToWindow(void) {
     focus = window->AddMenuEntry(token, this);
     AddNotify(1, focus, 4);
 }
 // Unused: no shipped layout has a button list (kind 44). Runs UIWidget::Update.
 void ButtonList::Update(void) {UIWidget::Update();}
-// Moves the rows of a rolling button list toward their target positions over 0.2 s. Direction 1 rolls rows toward
-// lower positions and 2 toward higher ones; a row that leaves the lower or upper bound wraps around by one period.
+// Unused: would roll rows to their targets over 0.2 seconds. Up would move the rows down and Down would move them
+// up. Rows crossing either end would wrap by the height of the whole list.
 void ButtonList::UpdateRows(void) {
     if (direction) {
         float now = GetElapsedSeconds();
@@ -4073,13 +4128,14 @@ int ButtonList::HandleKey(int key) {
     }
     return 0;
 }
-// Unused query. Accepts Enter, Up and Down if focus is absent or matches the token. Dispatch calls HandleKey.
+// Unused: would request Confirm, Up and Down unless the cursor points elsewhere. The window would offer keys to the
+// list without first asking which keys it wants.
 int ButtonList::WantsKey(int key) {
     if (focus && token != *focus) return 0;
     return key == kKeyEnter || key == kKeyUp || key == kKeyDown;
 }
-// Moves every row's target by delta lines, wrapping it by the period when it leaves the lower to upper range, and
-// keeps the old position for the roll.
+// Unused: would save each row's current position and shift its target by the requested number of lines, wrapping by
+// the height of the list at either end.
 void ButtonList::ScrollRows(int delta) {
     for (int i = 0; i < list->rows; i++) {
         rows[i].previous = rows[i].current;
@@ -4248,8 +4304,7 @@ void ControlButton::SetRotation(float xDeg, float yDeg, float zDeg) {
     rotation.z = DegToRad(zDeg);
     TurnEuler(&matrix->xf.rot, rotation);
 }
-// Loads the named texture (a missing one is reported); the layout's param0 / 10 is the seconds one fade between the
-// layers takes.
+// Unused: would try to load the named texture and read the time for a fade between layers in tenths of a second.
 ColorBackground::ColorBackground(UIDesc* desc) : UIWidget(desc) {
     CalculateScreenPosition(&x, &y, left, top);
     height = (float)(bottom - top);
@@ -4269,7 +4324,7 @@ ColorBackground::ColorBackground(UIDesc* desc) : UIWidget(desc) {
     else
         reverse = 0;
 }
-// Deletes the context and forgets the texture.
+// Unused: would discard the drawing settings and release the texture if loaded.
 ColorBackground::~ColorBackground(void) {
     DeleteUIContext(asset);
     if (texture != -2 && texture != -1) gxForgetTexture(texture);
@@ -4411,25 +4466,28 @@ void DrawTabBox(gArtSet* self, float x, float y, float width, float height) {
     DrawTabBoxBackground(x, y, width, height);
     DrawTabFrame(self, x, y, width, height);
 }
-// Draws the tab frame from "tab_box.art" and the tab box background.
+// Unused: would request tab_box.art for the panel frame. The missing file would give the game ugly_x.art instead.
 TabBox::TabBox(UIDesc* desc) : UIWidget(desc) {
     gArtSet* image = gArtGet("tab_box.art");
     this->image = image;
     if (!image) DebugPrint("TabItemBox: unable to load box artwork");
 }
-// Forgets the tab box art set if present and clears the image pointer.
+// Unused: would release the panel art if loaded and clear the reference to it.
 TabBox::~TabBox(void) {
     if (image) gArtForget(image);
     image = 0;
 }
-// Draws the tab box over the widget's rectangle: two background quads, then the image as the frame.
+// Unused: would draw two background rectangles and try to frame the panel. For a panel of positive width,
+// the substitute art lacks the top edge pictures. Their widths would count as zero, so the game could
+// never finish drawing the top edge.
 void TabBox::Draw(void) {
     float x, y;
     CalculateScreenPosition(&x, &y, left, top);
     float width = (float)Width();
     DrawTabBox(image, x, y, width, (float)(bottom - top));
 }
-// Loads the font uifnt.gtx and the art top_tab.art and tab_box.art, with a message for each that is missing.
+// Unused: would request the font uifnt.gtx and two sets of artwork. Both top_tab.art and tab_box.art
+// are missing, so each request for art would get ugly_x.art.
 TopTabDisplay::TopTabDisplay(void* list, UIDesc* desc, void* title) : UIWidget(desc), list((NameList*)list) {
     this->title = (const char*)title;
     fixedOrigin = desc->param5 == 1;
@@ -4440,7 +4498,7 @@ TopTabDisplay::TopTabDisplay(void* list, UIDesc* desc, void* title) : UIWidget(d
     panel = gArtGet("tab_box.art");
     if (!panel) DebugPrint("TabItemBox: unable to load box artwork");
 }
-// Releases the font and the two art sets.
+// Unused: would release the font and both sets of artwork if loaded.
 TopTabDisplay::~TopTabDisplay(void) {
     if (font) ReleaseGTextFont(font);
     font = 0;
@@ -4545,7 +4603,8 @@ void TopTabDisplay::Draw(void) {
     }
     DrawTabFrame(panel, left, bottom, available, (float)(this->bottom - this->top));
 }
-// Plays an SW2 (SwfAnim) animation: the one given, or its own, loaded from the layout's name.
+// Unused: would use the menu's animation player or create one if needed, then try to load the named
+// SW2 animation. The game includes no SW2 animation to load.
 UISW2Movie::UISW2Movie(UIDesc* desc, SwfAnim* movie) : UIWidget(desc), animation(0) {
     owned = 0;
     if (movie)
@@ -4556,17 +4615,19 @@ UISW2Movie::UISW2Movie(UIDesc* desc, SwfAnim* movie) : UIWidget(desc), animation
     }
     animation->Load(desc->name);
 }
-// Unloads the animation and deletes it when it owns it.
+// Unused: would ask the animation player to unload any movie, then delete the player only if this control
+// created the player.
 UISW2Movie::~UISW2Movie(void) {
     animation->Unload();
     if (owned) delete animation;
     animation = 0;
 }
-// Draws the loaded SWF animation through its own renderer. Shipped layouts contain no SWF movie widget.
+// Unused: would ask the animation player to draw the SW2 movie. Without movie data nothing would appear.
 void UISW2Movie::Draw(void) {
     animation->Draw();
 }
-// Advances the unused SWF widget's animation on foreground updates, skipping the base widget update.
+// Unused: foreground updates would ask the animation player to advance the movie and skip the usual control
+// update. A frame could advance only during playback of a loaded movie once enough time had elapsed.
 void UISW2Movie::Update(void) {
     animation->Update();
 }
@@ -4595,7 +4656,8 @@ void DynoTexWidget::Draw(void) {
         DrawColoredQuad(0x8FAFBFCFu, x, y, x + (float)width, y - (float)(bottom - top), (0.0f));
     }
 }
-// A 3D model view: it makes its own ModelView, or draws into a given MenuCustomView.
+// Unused: without a menu-supplied view, the preview would create its own
+// model viewer and take responsibility for deleting it.
 ModelWidget::ModelWidget(UIDesc* desc, const char* name) : UIWidget(desc), name(name), target(0) {
     owned = 0;
     memset(lastName, 0, sizeof(lastName));
@@ -4761,25 +4823,25 @@ inline int gText::Frame(void) {
 }
 
 
-// Marks the button dirty only if shown. No US layout has a radio button and drawing ignores the flag.
+// Unused: would mark the radio button for refresh if visible. Drawing would ignore the mark.
 inline void RadioButton::Open(void) {
     PropertyChanged(0, 0);
 }
-// Requests a refresh before setting the radio button's hover flag.
+// Unused: would request a refresh before marking the radio button as under the pointer.
 inline void RadioButton::Hover(void) {
     Refresh();
     hovered = 1;
 }
-// Requests a refresh before clearing the radio button's hover flag.
+// Unused: would request a refresh before clearing the radio button's pointer highlight.
 inline void RadioButton::Unhover(void) {
     Refresh();
     hovered = 0;
 }
-// Stores this radio button's value when a selection is bound. The shipped UI never presses a radio button.
+// Unused: would choose this radio button's value if the button has a selection to change.
 inline void RadioButton::PressPrimary(int, int) {
     if (watched) *watched = value;
 }
-// Bit 0 is set when the watched value equals this button's value, and 2 when hovered.
+// Unused: would request the first picture, advancing one picture for selection and two more under the pointer.
 inline int RadioButton::Frame(void) {
     int result = 0;
     if (this->hovered) result = 2;
@@ -4791,13 +4853,13 @@ inline int RadioButton::Frame(void) {
 inline void UIImageButton::Draw(void) {
     child->Draw(posX, posY, kind, Width(), Height(), Frame());
 }
-// Takes the focus and presses itself at its top left corner.
+// Unused: would give this tab focus, mark it for refresh if visible and select it just as a press would.
 inline void TabButton::Focus(void) {
     focused = 1;
     WidgetMarkDirty(this);
     PressPrimary(left, top);
 }
-// Writes the bound tab selection on focus or press. Neither tab button type occurs in the shipped layouts.
+// Unused: would choose this tab's value if the tab has a selection to change.
 inline void TabButton::PressPrimary(int, int) {
     if (watched) *watched = value;
 }
@@ -4817,8 +4879,8 @@ inline void UIImageButton::MoveBy(int dx, int dy) {
 
 // Unused: no RichCaption is created. Deletes its font renderer.
 inline RichCaption::~RichCaption(void) {DeleteFont(renderer);}
-// When the label text changed, copies it and resizes the widget to the new text (never narrower than before) and the
-// font height.
+// Unused: would run the usual update, then resize a changed caption to the font height and widen it if needed. A
+// shorter label would keep the old width.
 inline void RichCaption::Update(void) {
     UIWidget::Update();
     const char* label = this->label;
@@ -4834,60 +4896,65 @@ inline void RichCaption::Update(void) {
 }
 
 
-// Marks the button pressed and restarts the repeat timer.
+// Unused: would mark the arrow pressed, restart its repeat timer and mark it for refresh if visible.
 inline void UIArrowButton::PressPrimary(int, int) {
     active = 1;
     elapsed = (0.0f);
     if (shown) dirty = 1;
 }
-// Unused pointer release. Clears active and marks the arrow dirty if shown.
+// Unused: would release the arrow and mark it for refresh if visible.
 inline void UIArrowButton::ReleasePrimary(int, int) {
     active = 0;
     if (shown) dirty = 1;
 }
-// Marks the button hovered and restarts the repeat timer.
+// Unused: would mark the arrow as under the pointer, restart its repeat timer and request a refresh if visible.
 inline void UIArrowButton::Hover(void) {
     hovered = 1;
     elapsed = (0.0f);
     if (shown) dirty = 1;
 }
-// Clears the arrow's hover flag and marks the button dirty only if shown.
+// Unused: would clear the pointer highlight and mark the arrow for refresh if visible.
 inline void UIArrowButton::Unhover(void) {
     hovered = 0;
     if (shown) dirty = 1;
 }
-// Checks image bounds in arrow-local coordinates without testing opacity. The shipped layouts omit these arrows.
+// Unused: would check whether the pointer falls inside the arrow image's
+// rectangle. A missing image would never match.
 inline int UIArrowButton::HitTest(int x, int y) {
     return IsPixelInBounds(handle, x - left, y - top, 0);
 }
 
 
-// Stops any scrolling, marks the box pressed and treats the press as a pointer move.
+// Unused: would stop any scrolling, start a press and check the row under the pointer as for a drag.
 inline void ListBox::PressPrimary(int x, int y) {
     direction = 0;
     active = 1;
     PointerMove(x, y);
 }
-// Like ListBox, with the pointer taken below the closed box (its height plus 3).
+// Unused: would start a press and subtract the box height plus three pixels from the pointer's vertical position
+// before passing it to the drop-down's movement check.
 inline void DropdownList::PressPrimary(int x, int y) {
     int height = bottom - top;
     direction = 0;
     active = 1;
     PointerMove(x, y - height - 3);
 }
-// Unused dropdown. Subtracts height plus three from Y a second time on press and once on ordinary movement.
+// Unused: would subtract the box height plus three pixels from the pointer's vertical position, a second
+// subtraction on a press and the only one on subsequent moves.
 inline void DropdownList::PointerMove(int x, int y) {
     ListBox::PointerMove(x, y - (bottom - top) - 3);
 }
-// Would advance one row up to the last page. US layouts have no list box and no scroll events are queued.
+// Unused: with a scrolling view, would advance one row up to the last full page.
+// The game sends no scroll events to a list box.
 inline void ListBox::ScrollDown(int, int) {
     SetListViewport(view, view->start + 1);
 }
-// Would move back one row down to zero. US layouts have no list box and no scroll events are queued.
+// Unused: with a scrolling view, would go back one row as far as the first row.
+// The game sends no scroll events to a list box.
 inline void ListBox::ScrollUp(int, int) {
     SetListViewport(view, view->start - 1);
 }
-// Unused pointer release. Clears the list box's active flag and scroll direction.
+// Unused: would end the press and stop scrolling the list.
 inline void ListBox::ReleasePrimary(int, int) {
     active = 0;
     direction = 0;
@@ -4896,31 +4963,31 @@ inline void ListBox::ReleasePrimary(int, int) {
 inline int ListBox::CanFocus(void) {return 1;}
 // Unused: no shipped layout has a text input (kind 11). Returns 1.
 inline int Input::CanFocus(void) {return 1;}
-// Marks the input dirty if shown, then sets its hover flag.
+// Unused: would mark the visible text box for refresh before recording that the pointer is over it.
 inline void Input::Hover(void) {
     WidgetMarkDirty(this);
     hovered = 1;
 }
-// Marks the input dirty if shown, then clears its hover flag.
+// Unused: would mark the visible text box for refresh before recording that the pointer has left.
 inline void Input::Unhover(void) {
     WidgetMarkDirty(this);
     hovered = 0;
 }
 // Unused: no shipped layout has a text input (kind 11). Returns the cursor image, first.
 inline gArtSet* Input::CursorImage(void) {return first;}
-// Sets the hover flag before marking the control dirty if shown.
+// Unused: would record that the pointer is over the control and then mark it for refresh if visible.
 inline void CDetect::Hover(void) {
     hovered = 1;
     WidgetMarkDirty(this);
 }
-// Clears the hover flag before marking the control dirty if shown.
+// Unused: would record that the pointer has left the control and then mark it for refresh if visible.
 inline void CDetect::Unhover(void) {
     hovered = 0;
     WidgetMarkDirty(this);
 }
 // Unused: no shipped layout has a control binding (kind 12). Returns the buffer.
 inline const char* CDetect::Text(void) {return buffer;}
-// 2 when hovered, else 0.
+// Unused: would use the third picture under the pointer and the first otherwise.
 inline int CDetect::Frame(void) {
     int result = 0;
     if (hovered) result = 2;
