@@ -1,7 +1,19 @@
-// Menu widgets: the widget classes a Window holds - buttons, sliders (SpinSldr),
-// multi-choice (Multi), list boxes, text input, art and 3D model views, MovieWidget (menu movies,
-// "SW2Movie") - and their fade animations and notifications.
-// Talks to: window, uiapi, uistyle, gtext, gart, image, gxcanvas, swfanim, movieinfo.
+// Menu controls draw text, pictures, movies and 3D previews and respond to player input.
+// The layout positions each control. The menu can supply text, a value to adjust or an action.
+// 1. With a button selected, Up and Down seek another visible, enabled entry. The cursor
+//    wraps only with more than three such entries. Confirm sends the button's result to
+//    the window unless the button's action rejects the choice.
+// 2. Left and Right change a choice or adjust a volume slider within its limits. Trying to
+//    move past the end of a choice silences the usual key sound. With several entries,
+//    choices and sliders using the window cursor let Up and Down try to move that cursor.
+//    In Versus truck selection each player's Wii Remote controls that player's own choice.
+// 3. When a value the control tracks changes, the usual update saves a copy and tells
+//    the control which value changed. Then fades advance. Background updates normally
+//    advance just the fades.
+// Unused: older controls would let players drag a slider, pick a list row or edit text.
+// The separate SW2 control would load the named animation for playback, using the
+// menu's animation player if supplied or creating one otherwise.
+// Talks to: window, uiapi, uistyle, gtext, gart, image, gxcanvas, swfanim, movieinfo, mroll.
 #include "game/argb.h"
 #include "game/movieinfo.h"
 #include "game/res.h"
@@ -135,7 +147,9 @@ inline void WidgetHide(UIWidget* self) {
     }
 }
 
-// Moves the first shown row to position, kept between 0 and total - page.
+// Unused: the list box would move the first visible row to the requested position,
+// stopping at the last full page. Start at the first row if the position is negative
+// or the list is shorter than a page.
 static inline void SetListViewport(ListViewport* view, int position) {
     view->start = position;
     int limit = view->total - view->page;
@@ -333,7 +347,9 @@ void UIWidget::InitializeFragment(int newLeft, int newTop, int newRight, int new
     focused = 0;
     window = 0;
 }
-// Count the fade timers down by the UI frame time; at 0.01 a fade out hides the widget and a fade in shows it.
+// For a visible control fading out or a hidden control fading in, divide the menu
+// frame time by the fade duration and subtract that fraction from the fade remaining.
+// At 1% or less, finish hiding or showing the control and stop the fade timer.
 void UIWidget::UpdateFadeAnimation(void) {
     if (shown) {
         if (fade_out_remaining >= (0.0f)) {
@@ -383,7 +399,8 @@ void UIWidget::SetSize(int width, int height) {
 void UIWidget::DrawCanvas(void*) {}
 // Returns 0 (key not taken) for widgets without their own HandleKey; Window::ProcessInput offers keys to them.
 int UIWidget::HandleKey(int) {return 0;}
-// Compare each watched value with its saved copy and call PropertyChanged for any that changed, then run the fades.
+// Compare each value the control tracks with its saved copy. Save each changed
+// value before telling the control which value changed. Then advance the fades.
 void UIWidget::Update(void) {
     int bytes;
     void* value;
@@ -403,7 +420,8 @@ void UIWidget::Update(void) {
 void UIWidget::UpdateBackground(void) {
     UpdateFadeAnimation();
 }
-// Under 0.1 s the widget is shown at once; otherwise a fade-in timer starts at 1 and runs out in duration seconds.
+// Under 0.1 seconds, show immediately and leave the timers alone. Otherwise cancel any fade out
+// and start a fade in if the widget is hidden and its fade in has not already started.
 void UIWidget::FadeIn(float duration) {
     if (duration < (0.1f)) {
         WidgetShow(this);
@@ -416,7 +434,8 @@ void UIWidget::FadeIn(float duration) {
     }
     fade_out_remaining = (-1.0f);
 }
-// Same as FadeIn, for hiding.
+// Under 0.1 seconds, hide immediately and leave the timers alone. Otherwise cancel any fade in
+// and start a fade out if the widget is shown and its fade out has not already started.
 void UIWidget::FadeOut(float duration) {
     if (duration < (0.1f)) {
         WidgetHide(this);
@@ -643,9 +662,14 @@ void ArtWidget::Update(void) {
             break;
     }
 }
-// Draws the widget according to its mode: scrolling strips, a bordered bar, pulsing or static art, scrolling text
-// (modes 2 and 5), a marquee (mode 4), or a filled rectangle (mode 7).
-// Art modes need an image and text modes need a font; without one the mode draws nothing.
+// Draw strips scrolling sideways, a solid fill, a bar with optional end caps or a
+// picture, as the layout requests. For pictures, use the picture number supplied by
+// the menu when available, otherwise the layout's number. For pulsing cup icons,
+// even-numbered pictures grow and shrink once a second. Odd-numbered pictures stay
+// the same size. Bars and pictures need loaded art. For strips and fills, multiply
+// the supplied color's opacity by the current menu opacity.
+// Unused: vertical strips would scroll up or down. Scrolling and marquee text would
+// need a font. No layout asks this control for vertical strips or text.
 void ArtWidget::Draw(void) {
     float x;
     float y;
@@ -1134,9 +1158,13 @@ Column::~Column(void) {
     ReleaseUIStyleRecord(style_id);
     if (image) ReleaseImage(image);
 }
-// Draws the rows of the list's current page for this column, rowHeight apart. An entry whose flags are above 2 loses
-// 3 from them (for the text too) and, when the column has an image, also gets a 25 by 25 icon (picture flags modulo
-// the picture count) at x - 28.
+// Unused: the hidden Single Race menu would draw statistic names and values in
+// separate columns. Show the current page up to the last populated row, spacing
+// rows by the layout's line height. All seven rows use each column's first text color.
+// For a cell with a color number above two, subtract three to select the text color.
+// With an icon image, the remainder after dividing that reduced number by the picture
+// count would select a 25 by 25 pixel icon 28 pixels left of the text. The column
+// starts without an icon image and never loads one.
 void Column::Draw(void) {
     int end;
     int x = left;
@@ -1330,9 +1358,13 @@ void SpinText::UpdateText(void) {
     FitToText();
     WidgetMarkDirty(this);
 }
-// Only while focused. With the arrows showing, Right increases and Left decreases the target (the key sound is muted
-// when the value did not change); without them the arrow keys move the menu cursor when the window has more than one
-// entry. Enter toggles the arrows, and Escape turns them off (taken only when they were on).
+// Unused: on the selected control, Confirm would switch between moving the cursor
+// and adjusting the value. Back would leave adjustment and otherwise go to the menu.
+// Outside adjustment, direction keys would request a cursor move in a menu with
+// several entries. During adjustment, Right would increase the value and Left would
+// decrease it. Silence the key sound if the fraction of the range covered barely
+// changes or stays the same. Show an arrow only while adjusting, with separate
+// positions for the two arrows and a step available in that arrow's direction.
 int SpinText::HandleKey(int key) {
     if (!focus) return 0;
     if (token != *focus) return 0;
@@ -1667,9 +1699,12 @@ int MutableMulti::Frame(void) {
     }
     return 4;
 }
-// When selected: Right and Left step the provider to the next or previous value (noting the time), muting the key
-// sound when there is none; Up and Down move the menu selection (and call UpdateUIPulse(0)) unless the provider has
-// its own selection, and only when the window has more than one entry.
+// A choice with its own highlight responds only when highlighted and only to the
+// Wii Remote assigned to it. Other choices respond when the window cursor is on them.
+// Left and Right change the choice and record the time of the step. At a limit,
+// handle the key without changing the choice or playing the key sound. With the window cursor
+// and several entries, Up and Down request a cursor move and restart the highlight
+// pulse even if the cursor cannot move.
 int MutableMulti::HandleKey(int key) {
 
     if (provider->UsesOwnSelection()) {
@@ -1710,9 +1745,10 @@ int MutableMulti::HandleKey(int key) {
     }
     return 0;
 }
-// Draws the label, then a previous arrow and a next arrow placed on either side of it according to the style alignment.
-// Arrow frame is 0 when idle, 1 when selected and 2 for 0.3 s after a press; an arrow with nothing to go to fades
-// from 255 to 0 over 0.15 s and is drawn only while the 0.3 s slide is non-zero.
+// Draw the choice text and position the arrows using the label alignment. An unselected choice uses
+// the idle pictures. While selected, each arrow uses its pressed picture for 0.3 seconds from its last
+// step, then its selected picture. At a limit, the unavailable arrow fades to transparent in 0.15 seconds
+// from that step. Stop drawing it when its 0.3-second slide is effectively over.
 void MutableMulti::Draw(void) {
     int selected;
     if (provider->UsesOwnSelection())
@@ -2068,9 +2104,14 @@ void Input::PropertyChanged(int, void*) {
     WidgetMarkDirty(this);
     HandleKey(0);
 }
-// Text entry for the input box: Home, End, Left, Right, Delete and Backspace edit the buffer at the cursor.
-// Tab moves focus to the next widget (the previous one while key 0xfd is held); printable keys insert a character.
-// Other keys go to the base widget handler; returns 1 when the key was used.
+// Unused: if the cursor were past the end of the text, move it back to the end
+// even when the box is not selected. Only a selected box would handle keys.
+// Home and End jump to the start and end. Left and Right move one byte at a time.
+// Delete removes the byte at the cursor and Backspace the preceding byte, if present.
+// Tab requests the next control. The game never registers the held key needed to
+// go backward. Translate the alternate digit keys to ordinary digits. Accept typing
+// even when full, but insert a byte only if space remains to mark the end of the text.
+// Report whether the box handled the key. Leave other keys for the menu.
 int Input::HandleKey(int key) {
     char* text = buffer;
     if (cursor > (int)strlen(text)) cursor = strlen(text);
@@ -2330,8 +2371,10 @@ SimpleSlider::SimpleSlider(UIDesc* desc, float* value, int divisions, float mini
 }
 // Releases the slider image; the shipped sliders are the options menu's music and effects volume.
 SimpleSlider::~SimpleSlider(void) {ReleaseImage(image);}
-// Draws the slider image cropped to the current fraction of its range, then the previous and next arrows at its ends.
-// An arrow fades when the value is at that end of the range.
+// Fill the volume bar in proportion to the current setting. Without a setting,
+// show the whole bar. Each step pushes the arrow on that side outward. The arrow
+// slides back over 0.3 seconds. On reaching either limit, the arrow at that end
+// fades to transparent over 0.15 seconds from the step that reached the limit.
 void SimpleSlider::Draw(void) {
     int previousFrame;
     int nextFrame;
@@ -2403,8 +2446,11 @@ void SimpleSlider::Draw(void) {
                            nextFrame, nextColor);
     }
 }
-// Only while focused: Right and Left change the value by step within minimum and maximum (noting the time); Up and
-// Down move the menu selection when the window has more than one entry; other keys are not taken.
+// With the slider selected, handle Left and Right even at the limits. When there
+// is a value and room to move, change the value by one step within the allowed
+// range and record the time. In a menu with several entries, Up and Down request
+// a cursor move and restart the highlight pulse even if the cursor stays put.
+// Leave other keys for the menu.
 int SimpleSlider::HandleKey(int key) {
     if (!focus || *focus != token) return 0;
     switch (key) {
@@ -2660,9 +2706,11 @@ static inline void DrawBeveledRect(int left, int top, int right, int bottom) {
     FillCanvasRect(left, top, right, top + 1, light);
     FillCanvasRect(left, top, left + 1, bottom, light);
 }
-// For the scroll bar track and the thumb's marker image only sets clip strips through DrawClippedImageH/V, which draw
-// nothing themselves; with no marker the thumb is drawn as a gray beveled rectangle. The thumb spans view->start to
-// view->start + view->page out of the total.
+// Unused: the canvas scroll bar would narrow and restore the drawing area for
+// the bar and its marker without drawing either picture. For a list longer than
+// one page, map the visible rows onto the bar, trim five pixels from each end
+// and inset the sides by one pixel. With no marker picture, draw a gray beveled
+// box if both remaining dimensions exceed two pixels.
 void ScrollBar::DrawCanvas(void* context) {
     SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
     if (horizontal == 0) {
@@ -2710,9 +2758,11 @@ void ScrollBar::DrawCanvas(void* context) {
         }
     }
 }
-// Same layout as DrawCanvas, drawn straight to the screen: the track image, then the thumb from the marker image
-// or a beveled rectangle. The bevel fallback still draws through FillCanvasRect. Does nothing extra when the whole
-// list fits in one page.
+// Unused: the on-screen scroll bar would draw the bar even if the whole list fits.
+// For longer lists, map the visible rows onto the bar and trim five pixels at each
+// end and one at each side. If both dimensions still exceed two pixels, stretch
+// the marker lengthwise to cover that range. Without a marker picture, draw a
+// gray beveled box on the current canvas instead.
 void ScrollBar::Draw(void) {
     float x = (float)(left - gLayoutWidth / 2);
     float y = (float)(gLayoutHeight / 2 - top);
@@ -2984,8 +3034,10 @@ int ImgImage::PictureCount(void) {
     if (result) result = GetImagePictureCount(handle);
     return result;
 }
-// Draws picture (frame modulo the picture count) at (x, y), stretched to width by height; nothing for frame
-// 0xFFFFFFFF.
+// Draw the requested picture at the given position, stretched to the stored size.
+// Draw nothing for a missing image, an empty set or the blank picture number (-1).
+// For other numbers use the signed remainder after division by the picture count.
+// A negative remainder draws nothing.
 void ImgImage::Draw(int x, int y, int unused, unsigned int p_frame) {
     u32 frame = p_frame;
     if (GetImagePictureCount(handle)) {
@@ -3113,9 +3165,9 @@ BottomBar::~BottomBar(void) {
     ReleaseGTextFont(font);
     font = 0;
 }
-// Draws a row of labels along the bottom of the screen with a drop shadow (offset 2); the selected label is skipped
-// in the loop
-// and redrawn last inside a translucent highlight box.
+// Unused: a bottom menu bar would draw the other labels first, saving the selected label's position.
+// It would draw a translucent box there and shift the selected label two pixels right and down inside it.
+// Each label would have a black shadow another two pixels to the right and below the lettering.
 void BottomBar::Draw(void) {
     float y, x, selectedX, half, shadow;
     x = startX;
@@ -3345,8 +3397,8 @@ void MenuImage::Update(void) {
         fade = (1.0f);
     UIWidget::Update();
 }
-// A menu movie (it can end the window when playback finishes). On a 4:3 screen a layout over 600 wide and 460 tall is
-// stretched 4/3 sideways about the centre.
+// A menu movie. A layout can ask it to close the window when playback finishes, but that never happens.
+// On a 4:3 screen a movie box over 600 wide and 460 tall is stretched 4/3 sideways about the screen centre.
 MovieWidget::MovieWidget(UIDesc* desc, const char* name) : UIWidget(desc) {
     this->name = 0;
     notify = 0;
@@ -3377,9 +3429,12 @@ MovieWidget::MovieWidget(UIDesc* desc, const char* name) : UIWidget(desc) {
 MovieWidget::~MovieWidget(void) {
     if (movie) FreeMovieInfo(movie);
 }
-// Opens by name when needed and reopens on a base name mismatch. A pushed movie matches any name.
-// Neither notify branch runs. Opening returns a movie even if its file fails to load, and the finish check
-// always returns 0. Updates the movie if present.
+// Update the control and its fades, then the movie. With a name but no movie,
+// use the menu's most recently stacked movie if available or open the named one.
+// While the menu has movies stacked, keep the current movie even if its name differs.
+// Otherwise replace the movie when the name changes. Ignore case and compare up to
+// 63 bytes after removing the last extension. Even a failed load creates a movie
+// record, and playback never signals completion, so neither event closes the window.
 void MovieWidget::Update(void) {
     UIWidget::Update();
     if (!movie) {
@@ -3471,8 +3526,9 @@ void FadeButton::OnAddedToWindow(void) {
     AddNotify(0, focus, 4);
     PropertyChanged(0, 0);
 }
-// Drives alpha (the opacity used when drawing): it rises, pulsing, while the button is active, and falls back after
-// it was; in mode 1 it never goes below 0.1.
+// Unused: no shipped layout has a fade button (kind 42). While the button is active its opacity would rise
+// and pulse. After that the value falls, but drawing uses it only while active, so the fall would not show.
+// In mode 1 the value never goes below 0.1.
 void FadeButton::Update(void) {
     if (GetElapsedSeconds() < fadeStart) fadeStart = GetElapsedSeconds();
     switch (mode) {
@@ -3558,8 +3614,8 @@ int FadeButton::WantsKey(int key) {
     if (focus && token != *focus) return 0;
     return key == kKeyEnter || key == kKeyUp || key == kKeyDown;
 }
-// A block of text from the layout. param1 0: draw every line; 1: stop at the bottom and draw a random
-// "Continued on B3"-style note there.
+// A block of text from the layout. Its param1 setting 0 draws every line. Any other setting stops at the bottom
+// of the box. Setting 1 would also draw a random "Continued on B3"-style note there, but no layout uses 1.
 TextBox::TextBox(const char* body, UIDesc* desc) : UIWidget(desc) {
     strcpy(overflowText, "");
     drawAllLines = 0;
@@ -3613,10 +3669,14 @@ void TextBox::InitRotation(float x, float y, float z) {
 
 // The text box's top edge, kept in a one-float struct.
 struct ResourceOrigin{float y;};
-// Word-wraps the text to the box width and draws it one line per row. Flag 16 centers the block vertically, flag 4
-// centers each line and flag 2 justifies it. A '^' in the text is drawn as a space.
-// Unless drawAllLines is set, when a line would fall below the bottom, overflowText is drawn once at that line,
-// slightly smaller, and drawing stops.
+// Draw one line at a time. Stop copying at a newline, the end of the text or the
+// first character that reaches or crosses the box width. Break at a space when
+// possible. Otherwise split the word after that character, even if the character
+// extends past the edge. Replace carets with spaces after choosing the break.
+// For vertical centering, count lines first. For horizontal centering, use the box
+// midpoint. Ten of the fifteen boxes allow all lines. The other five stop when
+// a line starts below the box.
+// Unused: a box could justify text or show a smaller notice at the first omitted line.
 void TextBox::Draw(void) {
 
 
@@ -3823,9 +3883,10 @@ void ButtonList::UpdateRows(void) {
         }
     }
 }
-// Draws a rolling list around its center line. Rows within three lines of the center get an alpha and gray level from a
-// nine-band table keyed by its position, so rows fade out toward the ends; the center row is fully opaque.
-// When another widget holds focus only the center row shows, in a darker gray. Each row gets a drop shadow.
+// Unused: a rolling button list would draw each row and its shadow within three line heights plus half
+// a pixel of center. Nine sample positions set the brightness and opacity between rows. With the cursor
+// elsewhere, a row at center would be opaque gray, fading to transparent one line away. During a scroll,
+// two rows could still be visible on opposite sides of center.
 void ButtonList::Draw(void) {
     int unfocused;
     int *focus_token;
@@ -3969,9 +4030,12 @@ void ButtonList::Draw(void) {
         }
     }
 }
-// Unless another entry has the focus: Down and Up go to the next and previous item and roll the rows; Enter runs the
-// callback with the item's value and sets the window result (when there is no callback or it returns true); in a
-// vertical list Right and Left move the menu selection.
+// Unused: a rolling list would ignore keys when the window cursor points elsewhere.
+// Down and Up would roll to the next and previous items, wrapping at the ends.
+// In a vertical list, Right and Left would ask the window to move its cursor.
+// The list starts with this sideways navigation off. Confirm would be handled even
+// if the item's action rejected the choice. Give the window the item's value only
+// when there is no action or the action accepts the choice.
 int ButtonList::HandleKey(int key) {
     if (focus && token != *focus) return 0;
     switch (key) {
@@ -4211,9 +4275,10 @@ ColorBackground::~ColorBackground(void) {
     if (texture != -2 && texture != -1) gxForgetTexture(texture);
     texture = -1;
 }
-// Moves blend up and down between 0 and 1 (rate is seconds per fade, so a bigger rate is slower), turns the picture
-// about the middle of the screen (the direction set by reverse), and draws the texture four times, offset by the
-// layout width and by the layout height plus 30, at an opacity of 0.3 + 0.7 * blend.
+// Unused: with a valid texture this backdrop would turn four copies together. Before rotation,
+// the copies are one layout width apart across and one layout height plus 30 pixels apart vertically.
+// A positive fade setting gives the time in tenths of a second for each trip between 30% and 100% opacity.
+// Reversing the turn would also slow it from one radian per 25 seconds to one per 30 seconds.
 void ColorBackground::Draw(void) {
     float now = GetElapsedSeconds();
     if (texture != -2 && texture != -1) {
@@ -4267,9 +4332,10 @@ void DrawTabBoxBackground(float x, float y, float width, float height) {
     DrawColoredQuad(0x40ffffffu, x, y, x + width, y - height, (0.0f));
     DrawColoredQuad(0x99000000u, x, y, x + width, y - height, (0.0f));
 }
-// Draws a tab panel frame from the art set: top and bottom edges tile frames 8-9 and 10-11 across the width, the
-// left edge tiles frames 4-5 and the right edge starts with 4 and 5 then tiles 6-7 down the height, and frames 0 to 3
-// are the four corners.
+// Unused: with panel art, the frame would alternate pictures 8 and 9 across the
+// top, 10 and 11 across the bottom and 4 and 5 down the left. The right edge
+// starts with 4 and 5, then repeats 6 and 7. Overlap adjacent tiles by one pixel,
+// fit the last tile to the gap and finish with corner pictures 0 through 3.
 void DrawTabFrame(gArtSet* image, float x, float y, float width, float height) {
     if (image) {
         // Overlap neighboring edge tiles by one unit and fit the last piece to the remaining width.
@@ -4388,9 +4454,10 @@ static inline const char* NameTabsTitleShared(const TopTabDisplay* tabs, int sel
     if (tabs->title) return tabs->title;
     return tabs->list->Name(selected);
 }
-// Draws the tab strip along the top (only when there is more than one tab), then the content box background, the
-// title bar,
-// and the frame. The selected tab's label is white and the others are gray.
+// Unused: drawing tabs would require a font, tab artwork and panel artwork.
+// With several tabs, draw the labels first, white for the selected tab and gray
+// for the rest. Even with one tab, draw the panel background, title bar and frame.
+// A single tab would have no separate tab label or end caps on the title bar.
 void TopTabDisplay::Draw(void) {
     float bottom;
     float firstWidth;
@@ -4503,7 +4570,9 @@ void UISW2Movie::Draw(void) {
 void UISW2Movie::Update(void) {
     animation->Update();
 }
-// Draws a dynamic texture, using *frame as the frame number when given.
+// Keep the menu's map collection and follow the menu's course selection. At each
+// draw, look up the map for the current course number, using zero if no number
+// was supplied. Without a map collection, draw a shaded rectangle.
 DynoTexWidget::DynoTexWidget(UIDesc* desc, DynoTex* texture, int* frame) : UIWidget(desc) {
     this->texture = texture;
     this->frame = frame;
@@ -4575,8 +4644,11 @@ void ModelWidget::Draw(void) {
     ClearRenderScreen(2);
     target->Draw();
 }
-// Maps the widget's rectangle from the 640 by 480 layout to the screen (kept inside it) and passes that viewport to
-// the target's Update.
+// Fit the 3D preview to the screen. Scale its top left corner from the 640 by 480
+// layout, discard fractional pixels and keep the corner on screen with at least
+// two pixels to the right and below. Round the scaled width and height and limit
+// each to the remaining space. Update the preview with this rectangle and the menu
+// frame time, capped at a quarter second and set to zero while the HOME Menu is open.
 void ModelWidget::UpdateViewportDimensions(float dt) {
     int x = (int)MapScopeNew((float)gScreenWidth, (float)left, 640.0f);
     viewX = MinI(x, gScreenWidth - 2);
@@ -4611,8 +4683,10 @@ void DrawClippedImageH(gxCanvas* context, gArtSet* image, int x, int y, int widt
     ClampBoundsToRegion(context, middle, y, x + width, bottom);
     SetBoundsFromRect(context, &saved);
 }
-// Makes the canvas current and, saving its clip bounds, narrows them to the top half (y to y + height / 2) and then the
-// bottom half of the column at x, restoring the saved bounds after each; draws nothing itself.
+// Unused: the vertical scroll bar would select this canvas for drawing and limit
+// drawing to each half of the bar in turn. Use the image height as the width of
+// the upper region and the image width for the lower region. Restore the original
+// drawing area after each half without drawing the image.
 void DrawClippedImageV(gxCanvas* context, gArtSet* image, int x, int y, int height, int) {
     SetCurrentCanvas(context);
     gxClipRect saved;

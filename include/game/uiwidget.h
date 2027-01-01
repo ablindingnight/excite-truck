@@ -405,9 +405,10 @@ public:
 
 // ListBox, ScrollBtn and ScrollBar share this row count, page size and first visible row.
 struct ListViewport {
-    // start is the first visible row. SetListViewport keeps it at least zero even when page exceeds total.
-    // page is the number of whole rows that fit. End() is one past the last row of the page.
-    // ListBox copies list->used into total. SetListViewport caps start at total - page, then floors it at zero.
+    // Unused: the list box would count the rows in the list and the whole rows that
+    // fit on a page. Limit the first visible row to the list length minus the page
+    // size, then raise negative results to zero. The row just past the page can lie
+    // beyond the end of the list.
     int total, page, start;
 
     int Total() const { return total; }
@@ -612,7 +613,8 @@ public:
     UITable* list;               // 0x254
     // Always null: InitWidget clears it and nothing loads one, so rows flagged above 2 draw no icon.
     gArtSet* image;                 // 0x258
-    // The multiplayer track menu reads column 0 for stat names and column 1 for their values on the current page.
+    // Unused: the hidden Single Race menu would show statistic names in the first
+    // column and their values in the second.
     int column, iconOffset;      // 0x25C
 };
 
