@@ -207,8 +207,11 @@ void HandleCarContact(CarBody* car, CarBody* other_car, const ValVec3* contact, 
 // Unused: ApplyCarImpactDamage calls it only under event flag 0x4000, which no shipped event has. Empty award.
 void NotifyCarsCollided(int a, int b) { gCurrentArenaMaster->Collide(a, b); }
 
-// Choose a start when race physics resets. A lesson gets first choice. If the lesson supplies
-// no position, Gate, Ring or Crush can choose one. Use the grid or a preset start if neither does.
+// Choose a truck's start during setup and on each race physics reset. Returning to the track mid-race is separate.
+// Use the lesson's start if it supplies one. Otherwise Gate, Ring or Crush can supply a start.
+// If neither does, the game uses the grid for racing.
+// Runs but does nothing: without either start, the resets at race setup and after a race space trucks 20 m apart along
+// the center line. Another reset replaces those positions before the next tick, or the race session ends.
 // Unused: freezing the simulation would bypass both requests. The game never requests a freeze.
 int HandleCarRespawn(Respawn* out, int car, int mode) {
     if (QueryTutorialTask(out, car, mode)) {

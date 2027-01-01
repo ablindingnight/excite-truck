@@ -306,10 +306,12 @@ void PhysicsAddMessage(s32* data, s32* pos) {
     gPhysMessageSize += GetMessageSizeOfType(data[0]);
 }
 
-// Returns the active physics mode flags. BeginPhysicsInit sets 0x2800, plus 0x400 (placement: placecar.cpp start mode
-// 4) unless race option flag 1 (only the unused RunSoloRace). RunRace's StartPhysicsMode(0x1200) replaces them before
-// any tick, and no later mode has 0x400 or 0x800: only InitializeRacePhysics (the first car resets, the cameras) sees
-// them, in every mode.
+// Returns the current simulation mode's flags. Setup starts with 0x2800, plus 0x400 unless the unused solo race option
+// (1) is set.
+// Runs but does nothing: when no lesson or event supplies a start, 0x400 gives player trucks temporary start mode 4,
+// the same center line spot as mode 0 (placecar.cpp). 0x800 puts computer drivers to sleep on reset and has the unshown
+// trackside camera measure from halfway around the course. Before the first simulation tick the game replaces these
+// flags with 0x1200 and resets the race again, and neither 0x400 nor 0x800 returns.
 s32 GetPhysicsFlags(void) { return gPhysicsMode.flags; }
 
 // Returns the current physics mode number without its flags.

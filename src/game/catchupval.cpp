@@ -5,8 +5,9 @@
 // When Player 1 trails the second-place truck and the game compares times, the multiplier falls
 // from 1 to 0.5 as the gap grows from 0.1 to 1.1 seconds. A race reset restarts the count and
 // restores the multiplier to 1.
-// A separate rule can push a computer truck forward if it trails the player by more than the
-// configured distance, exceeds 100 mph, is below its target speed and is steering nearly straight.
+// Outside Crush, a separate rule can push a computer truck forward if its last measured gap
+// behind Player 1 exceeds the configured distance. The truck must be steering nearly straight
+// and travelling over 100 mph but below its target speed.
 // Talks to: aidriver, aiskill, phystask, deity, idealline.
 #include <string.h>
 #include "game/common.h"
