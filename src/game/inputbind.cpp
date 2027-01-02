@@ -1,11 +1,11 @@
-// Driving controls. Turn names in each player's options into Wii Remote readings for the driver.
+// Driving controls. The driver looks up each action by name in the options for the assigned Wii Remote.
 // 1. Look up a name without regard to case in a table of 122 controls. An unknown name leaves
 //    the action unbound. If the option itself is missing, store the current binding's name.
 //    The driver assigns the controller separately. Changing a binding leaves its press latch alone.
 // 2. Once driving input is ready, sample all four controller slots except while paused or
 //    playing back recorded physics. A disconnected slot or a control the pad does not report
-//    gives zero. Buttons and D-pad directions read as off or on. For tilt, take one side of
-//    an axis or map the whole range to a value from zero to one.
+//    gives zero. Buttons and D-pad directions read as off or on. Each tilt direction reads one side of an axis.
+//    Unused: a whole-axis binding would map the full tilt range to a value from zero to one.
 // 3. The held test stays true while the value exceeds 0.2. The new-press test returns true
 //    just once until that same test sees a release. Each binding remembers this separately,
 //    without comparing consecutive controller samples.

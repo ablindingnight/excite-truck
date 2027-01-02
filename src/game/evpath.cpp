@@ -919,8 +919,8 @@ public:
         }
         return br->Get(i);
     }
-    // The cup screen's bracket view passes only if every contest returned by Get
-    // passes, including any substitute at the selected index.
+    // Unused: the event screen checks each event separately. This cup test would require every event to pass.
+    // While an improved score counts up, the test would use the running tally for that event.
     virtual int Passed(void) {
         for (int i = 0; i < Count(); i++) {
             if (!Get(i)->Passed()) {

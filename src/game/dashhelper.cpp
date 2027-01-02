@@ -1200,8 +1200,11 @@ void ClearDashCenterRows(void) {
     gDashCenterRows.wide = 0;
 }
 
-// Adds a left row with up to 40 bytes of text, the values a and b (bar percentages for types 6 to 9, for types
-// 1 to 5 a color kind, a counter or a ratio), the type and the slide; c is 0.
+// Unused: would add a row on the left of the dashboard. Only the damage and hit bars ask for one, and no event
+// requests those bars. The row would store up to 40 bytes of text, its type, slide position and two values,
+// with a third value starting at zero.
+// For bars, the two values would set the colored and white widths as percentages. For text, the row
+// could use the first value for a color or count, the second to style a count, or both to show a ratio.
 void AddDashboardRow(const char* text, s32 a, s32 b, s32 type, f32 slide) {
     DashRow* row = AddRow(&gDashLeftRows);
     strncpy(row->text, text, 40);

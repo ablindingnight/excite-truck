@@ -133,7 +133,9 @@ Window::Window(const char* bg, s32 x, s32 y, s32 w, s32 h, s32 f) {
     DeleteUIContext(s);
 }
 
-// Deletes the widgets last to first and gives back the canvas pixels, stamp, canvas and background image.
+// Delete the window's controls from last to first and free the pixels of its built-in 4-by-4 canvas.
+// Unused: the window would also release a stamp graphic, a separate canvas and a background image
+// if present. No window receives the first two, and no US layout specifies a window background image.
 Window::~Window(void) {
     for (int i = count - 1; i >= 0; i--) {
         delete widgets[i];

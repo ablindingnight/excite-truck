@@ -255,9 +255,12 @@ static void SetupNameEntry(int upper, const char* name, int len) {
     new ProfileKeyboardState;
 }
 
-// Fills the profile screen's 4 slot names (or "(Empty)") and icons, which nothing shows (no icon_1-4 widget). Slot
-// states (ident.cpp): 0 empty; filled: 1 as last saved or loaded, 2 named or given new results since (only 2 is
-// IdentIsSlotUsed). The icon is the current slot's state, 0 for the others.
+// Set the label for each of the four profiles to its name or "(Empty)". Each profile has two buttons
+// that share the label, with only one shown at a time.
+// The game also chooses icons that the layout never displays. The current profile's icon number matches
+// its state. All other icon numbers are zero. Empty profiles have state 0. Preparing a save sets filled
+// profiles to 1 before writing the file, even if the write fails. A successful load restores the saved
+// states. Naming a profile or recording results sets it to 2, the only state counted as used for icons.
 void UpdateSlotLabels(void) {
     for (int slot = 0; slot < kIdentitySlotCount; slot++) {
         SafeSprintf(gProfileMenuSlotNames[slot], sizeof(gProfileMenuSlotNames[slot]), "%s", IdentGetSlotName(slot));
