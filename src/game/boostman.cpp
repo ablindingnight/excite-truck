@@ -414,7 +414,9 @@ void RenderBoostArea(BoostArea* area, u32 color) {
     }
 }
 
-// Returns a pointer to the indexed boost area without checking the index.
+// Unused: no event loads a marked landing area. The game would look up each area by number to draw
+// its lines and arrows. The drawing loops would stay within the list, but this lookup would return
+// the area's memory address without checking the number itself.
 inline BoostArea* BoostAreaArray::At(int i) {
     return &this->data[i];
 }

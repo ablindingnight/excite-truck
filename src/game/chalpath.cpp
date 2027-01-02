@@ -131,8 +131,9 @@ public:
 // A category marker ("pathcontrol"): Gate, Ring or Crush (ep_chal.val identifiers time_attack, freestyle, crush).
 class LevelNode : public UICustomControl {
 public:
-    // The level marker starts open and unselected. It stores the bracket
-    // and index and loads the bar art and font.
+    // Store the Challenge category and its position in the list, then load the bar picture and font.
+    // The marker starts unselected and marked for dimming, as other categories are while the player
+    // picks an event. The picture keeps its white tint even when marked for dimming.
     LevelNode(IBracket* l, int i) {
         index = i;
         lv = l;

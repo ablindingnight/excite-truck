@@ -816,8 +816,9 @@ template <class MAN, class P> void DroneTMH<MAN, P>::Add(MList* scene, const TOb
     man->AddDrone(const_cast<TObj*>(track_obj), drone_data);
 }
 
-// Never called: graf draws only the Sky and Sun handlers (3 and 6). The drones are drawn by DroneMan::Draw from
-// the scene list.
+// Unused: no US course has track.grf, so no drones appear. The scene list would ask the drone manager
+// to draw moving scenery. The graph's only direct drawing calls are for Sky and Sun, so it would
+// skip this drone handler even with a graph loaded.
 template <class MAN, class P> void DroneTMH<MAN, P>::Draw(TObj* list) {
     if (man) {
         man->Draw(0);
@@ -836,7 +837,8 @@ template <class MAN, class P> void DroneTMH<MAN, P>::Swap(TObj* o) {}
 // The scene owns the manager (AddMListObject registers it), so the handler never deletes it.
 static const bool kHandlerOwnsManager = false;
 
-// Leaves the scene's drone manager in place because kHandlerOwnsManager is false.
+// Unused: no course supplies track.grf. The scene would own the drone manager, so destroying the drone
+// handler would leave the manager for the scene to delete.
 template <class MAN, class P> DroneTMH<MAN, P>::~DroneTMH(void) {
     if (kHandlerOwnsManager) {
         delete man;

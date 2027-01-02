@@ -687,7 +687,10 @@ inline void CrushMaster::UnloadOverlays(void) {
 }
 
 
-// The player drives while any AI truck is alive; after the last kill the AI driver takes the truck. car is not used.
+// Crush allows player control while any computer opponent is active, whichever truck is being checked.
+// The computer takes over after the last crush or when time runs out. It also takes control for the
+// first 0.4 seconds after the game returns a lost truck to the track. Ordinary crash recovery in Crush
+// does not start that timer.
 inline int CrushMaster::IsPlayerDriving(int car) { return AliveAI() != 0; }
 
 

@@ -1666,8 +1666,9 @@ void Obstacle_ASE::Update(void) {
     }
 }
 
-// When NotifyObstacleImpulse reports a body of its group, sends physics message 10 (emitter spawn) for each effect at
-// pos with the body's velocity until one's effect_min_v is above the body's speed; in any state.
+// Unused: no shipped sequence has an obstacle action. In any action state, a reported impact on an obstacle
+// in the group would send a particle request (physics message 10) for each effect in order, with the impact
+// position and the obstacle's velocity. The first effect requiring more speed would stop the requests.
 void Obstacle_ASE::Impulse(Body* body, const RVec3* pos) {
     if (effects.count > 0 && Matches(body)) {
         Spawn message;
