@@ -1,7 +1,8 @@
 // Collision checks for Excite Race, Challenge, Versus and Tutorial. Replays run the simulation again.
 // 1. Each unpaused tick, after driver input and before stepping bodies, CollidePhobs updates the shapes of active
 //    rigid bodies. For each body with shapes it looks in the 20 m grid cells within 9.6 m in X and Z and on the
-//    large-body list. Address order prevents duplicate active pairs. Skip a pair if both first shapes use surface 114.
+//    large-body list. Address order prevents duplicate active pairs. The game skips a pair if both bodies'
+//    first shapes use surface 114, the surface assigned to obstacles that follow a path.
 // 2. It then tests that body against enabled solids in track.sol and the group built by trackobj.cpp (trees, walls,
 //    pickups and placed objects). In each tree it visits the root and one branch down to the body's X,Z position.
 //    The shapes handle contact (sphcoll.cpp). Ground height field contacts are separate. Race resets enable both

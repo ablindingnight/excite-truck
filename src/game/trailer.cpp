@@ -1,10 +1,14 @@
-// Unused: towed trucks. None of the four event types has either trailer bit, so Excite Race, Challenge, Versus
-// and Tutorial make none, including on Retry, Restart and replay. FillCarDefs in raceload.cpp would turn the
-// second half of the field into trailers for 0x1000, or append one per truck for 0x400.
-// A trailer would follow the truck with the same slot number. The hitch spring resists separation and a torque
-// damps their difference in yaw rate. More than five seconds of excess stretch, even in separate spells, would
-// reposition the trailer once the towing truck is above 5 mph.
-// FillTrailerDamageEntries runs but does nothing. It tests 0x400 after the normal damage entries are filled.
+// Unused: would tow trucks behind the racers. One race setting would turn the second half of the field
+// into trailers. Another would add a trailer for each original truck. None of the four event types uses
+// either setting, so Excite Race, Challenge, Versus and Tutorial have no trailers, even on Retry,
+// Restart or replay.
+// The first trailer would follow the first truck, the second would follow the second and so on.
+// The hitch spring would pull when stretched beyond its resting length, provided the hitch points
+// are more than a millimeter apart and the stretch is below the limit. Torque on the trailer would
+// damp the difference in yaw rates. After more than five seconds beyond the limit, even in separate
+// spells, the trailer would move back into place once the towing truck was going faster than 5 mph.
+// Runs but does nothing: after filling the normal damage display, the game checks whether to show
+// damage for an added trailer. That requires the setting that adds a trailer to each truck.
 // Talks to: raceload, world, phystask, carbody, obstacles, joint, dmginfo.
 #include "game/mem.h"
 #include "game/common.h"

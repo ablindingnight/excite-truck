@@ -1,11 +1,14 @@
-// Loose wheels in Excite Race, Challenge, Versus and Tutorial. CreateRaceObjects makes five (room for 16).
-// A dent past a wheel helper's limit can knock it off on a random roll. A kill in Challenge's Crush takes all four.
-// DetachWheelFromCar passes the truck's orientation, motion at the wheel and added wheel spin. SpawnLooseWheel
-// reuses the next sphere in turn, even one still rolling, and copies the wheel radius. PostUpdate marks it live while
-// age is above 0 and below 40 seconds and y > -499.5 m, and WheelAnim then draws the source truck's wheel model.
-// Collision is on in that window only from 0.3 s on. Update damps motion and applies torque as the wheel spins.
-// A failed ground probe or spin at most 0.01 rad/s parks it at y = -500 m. Reset parks all five and rewinds the pool.
-// Unused: the three packet methods. Body recording is empty and packet playback stays off. Replays rerun physics.
+// Loose wheels in Excite Race, Challenge, Versus and Tutorial. Each race sets up five, with room for 16.
+// When the body point nearest a wheel first dents more than eight inches, a single random roll can knock
+// that wheel off. Defeating an opponent in Crush knocks off all four. Loose wheels inherit the truck's
+// orientation and rotation, plus their own axle spin. They take the truck's velocity just above the contact
+// point. The game reuses the next sphere even if still rolling, copies the wheel radius and enables collision at once.
+// Each step ends by showing the original wheel model only while the wheel is above -499.5 m and its age is
+// over zero and under 40 seconds. From that check on, collision also requires at least 0.3 seconds of age.
+// Motion slows and torque acts as the wheel spins. A failed ground check or angular speed at or below
+// 0.01 rad/s parks it at -500 m. Reset parks all five and starts over with the first.
+// Unused: three routines would measure, record and play back wheel motion. Body recording does nothing,
+// packet playback stays off and replays rerun physics.
 // Talks to: world, cardmg, crushmaster, rigid, collvol, ground, phystask, wheelmod.
 #include "game/ground.h"
 #include "game/mem.h"

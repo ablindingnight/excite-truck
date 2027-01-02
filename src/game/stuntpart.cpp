@@ -1,8 +1,9 @@
 // Truck stunt effects. Physics sends three messages. Each sets up a different effect for one truck.
-// 1. After more than a second in the air, physics reports any stall and the nose-up or nose-down input,
-//    six times over and capped at full. Each report of at least 35% nose-up with no stall grows an air-stream
-//    ribbon behind the truck a step; without one it fades. At exactly 35% it stays transparent. Damage, or
-//    contact at the first of the two rear wheels (index 2), hides it. Puffs along it start at truck velocity.
+// 1. After more than a second aloft, physics reports nose-up or nose-down input multiplied by six and
+//    capped at full. A player stall replaces the input with a changing pitch and blocks ribbon growth.
+//    With a fresh report of at least 35% nose-up after scaling and no stall, the air-stream ribbon grows
+//    behind the truck. Otherwise it fades. At exactly 35% it is transparent. Damage or contact at the first
+//    rear wheel (index 2) hides it. Puffs along the ribbon start at truck velocity.
 // 2. During turbo, carbody sends a reentry message, unless the Tree Run tracker still remembers a tree
 //    hit during turbo. It raises the chance of a spark around the truck, and one can still appear as
 //    that chance falls. Sparks need about 1.5 seconds of turbo left, on the ground or in the air.

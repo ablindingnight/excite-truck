@@ -1,12 +1,12 @@
-// Wii Remote input and rumble for up to four controllers. The Remote is held sideways, so the game
-// turns the direction pad a quarter turn. The default driving controls use tilt for steering and pitch,
-// the 2 button for the throttle and the 1 button for braking.
-// They also make any direction on the pad request boost.
+// Wii Remote input and rumble for up to four sideways Remotes. The game turns the direction pad a quarter turn.
+// By default, tilt steers and controls pitch, 2 accelerates and 1 brakes. Any pad direction requests boost
+// once 40 unpaused physics ticks have passed since reset or pause. Frozen physics or an open Tutorial list
+// blocks that request.
 // The input loop and the disc error screen both poll the Remotes. A call skips the poll if the clock
 // has advanced by 1 to 14 milliseconds since the last poll. A second call in the same millisecond can run.
 // A connection notice alone does not make a Remote ready. A successful probe and an error-free sample
-// are also needed. A bad read keeps the previous controls. After a disconnect the game still copies
-// those controls but reports the Remote as disconnected.
+// are also needed. A bad read keeps the last controls. After a disconnect the input loop still copies
+// them, but reports the Remote as disconnected and gives the driving controls zero input.
 // A fresh HOME press requests the HOME Menu. Holding HOME while connecting does not count. A disc
 // error blocks the menu. The menu stops the motors on entry and refreshes the rumble setting on exit.
 // Outside the menu, good samples drive the motors in pulses. Disc errors, disabled rumble and sustained
