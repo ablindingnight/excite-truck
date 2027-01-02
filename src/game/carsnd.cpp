@@ -213,8 +213,12 @@ CarSound::~CarSound() {
     if (invulnerable != 0) delete invulnerable;
 }
 
-// Per-frame sound update.
-
+// After each truck's physics update, adjusts the timed boost, water and skid sounds. A wheel below water
+// level stops the skid sound and starts the water loop. Player trucks also get wind in the air, manual boost,
+// heat warnings and sounds for entering and leaving water. The exit sound can play only after the race's
+// physics clock passes 0.1 seconds. Turbo can start the invulnerability sound on player trucks except the
+// Crazy Monster Truck. With one view, the Tutorial list closed and no custom song selected, a player's jump
+// can quiet the music after 2.2 s aloft if the truck is over 75 m above ground and not descending too steeply.
 void CarSound::Update() {
     bool bigJump;
     CarBody *car;

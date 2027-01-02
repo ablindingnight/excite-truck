@@ -433,10 +433,10 @@ f32 EaseQuadratic(f32 t, f32 a) {
     return (1.0f - a) * t + a * Sq(t);
 }
 
-// Updates the chase camera, including its pose and field of view. Mode 4 has a separate
-// trailing-frame path when the view count exceeds four or the TV flag is set. Only mode 4 reaches it, so its
-// mode 8 case never runs.
-
+// Sets the chase camera's position, aim and field of view. The replay's Down view puts the camera
+// in front of the truck. Unused: looking back in a race would also put it in front, but no button does that.
+// A second way to follow the truck in normal chase would need more than four views or a TV race.
+// The game has at most two views and no TV race.
 void UpdatePhysicsChaseCamera(int mode, int prev, CamRec* c) {
     int tv = (GetPhysicsRaceOpts()->type >> 17) & 1;
     if ((GetPhysViewCount() <= 4 && !tv) || mode != 4) {

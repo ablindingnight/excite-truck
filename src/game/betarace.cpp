@@ -499,7 +499,7 @@ public:
 // ---------------------------------------------------------------------------------------------------
 // Stunt events queued on a car's HUD, an intrusive list of them and an iterator.
 
-
+// Checks for slow motion when timing a stunt, its bonus sound and when its points join the score.
 static inline int SlowMotion(void) { return GetPhysicsSpeedMode() == kPhysicsSlowMotion; }
 // Slow motion stretches both the running stunt timer and the displayed stunt's sound and removal delays.
 static inline f32 FrameDt(void) { return (SlowMotion() ? GetSlowMotionScale() : 1.0f) * kFrameTime; }
@@ -2922,8 +2922,10 @@ static inline void UpdateToken(Token* token) {
     }
 }
 
-// The "?" pickup loop body is an inline method and the spin block a helper, as the game is built.
-
+// Each race update turns the "?" bubble back and forth. Its wait to reappear counts down if the bubble can
+// reset or the leading player's lap is outside the terrain change's active laps. Until the change can start,
+// at least one tick remains on the wait, so the bubble cannot appear or be taken.
+// Unused: a bubble could alternate between two changes, but the game gives each bubble just one.
 inline void Pickup::Update(void) {
     if (solid_object) {
         ValMatrix* body = solid_object;
@@ -3819,8 +3821,10 @@ inline CarHud::CarHud(int car, int acar) {
     }
 }
 
-// Initializes per-car stunt HUD state, icon labels, and score trackers.
-
+// At race start, sets up each truck's stunt display and scoring. The special icon setting uses the course's
+// star picture if available, otherwise the normal star. Skips sound setup for computer opponents.
+// Player trucks get a sound for taking a visible "?" bubble and a counter sound that never plays.
+// Unused: remote trucks and trailers would get the same sounds as player trucks.
 inline void BetaMaster::InitCar(int i) {
         bool acar = (u32)gCarBodies[i]->type == 'ACAR';
         cars[i].hud = new ("stuntdash") CarHud(i, acar);

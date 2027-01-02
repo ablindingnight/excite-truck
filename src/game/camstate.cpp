@@ -378,10 +378,10 @@ void SetupButtCameraPose(CamRec* cr) {
 
 f32 gOrbitCamGroundY;
 
-
-// Unused: TV and modes 0x1A, 0x1C and 0x1E. Circle the truck, snap to ground, then add height. On a miss,
-// start 2 m above the last ground y and move halfway toward the truck before adding height.
-
+// Unused: would circle the truck, with a 60-degree field of view, for one of three orbit views or the TV
+// camera's circling shot. The game never selects any of these. If the ground could not be found, the camera
+// would start 2 m above the last ground height found by any of them (zero until the first success), move
+// halfway toward the truck, then rise by the usual amount for that view.
 void OrbitCameraAroundCar(CamRec* cr, f32 radius, f32 height, f32 speed) {
     cr->orbitAngle = BumpAngle(speed, gPhysicsTime);
     RVec3 pos;

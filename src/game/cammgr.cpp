@@ -743,11 +743,9 @@ struct MountView {
     ValVec3 up;  // offset 0x18
 };
 
-// Unused: mode 0x18 is never set, and it would need physics flag 0x100 (see top). Mount camera at the first point of
-// racing line 0 (a fresh IdealFollower): both points of the From and To mounts in that frame, blended over time. The
-// frame is an average of two samples taken at the same point, so it is that one frame. From and To are always mount
-// 0 (ResetCameraMountSelection(0)) and mount.start stays 0, so nothing would blend: it would hold mount 0.
-
+// Unused: would move the racing-line camera between two setups, each a position and a target set relative to
+// the ground at the start of the first racing line. No race or replay selects this camera. Both setups are
+// the same one, so its view would stay still, with a 42.5-degree field of view.
 void UpdateIdealLineCamera(CamRec* c) {
     RVec3 m[2][2] = {
         RVec3(gCamMounts[gCamMountFrom].aim[0], gCamMounts[gCamMountFrom].aim[1], gCamMounts[gCamMountFrom].aim[2]),
