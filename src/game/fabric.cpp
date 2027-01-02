@@ -551,7 +551,9 @@ void FreeFabricVerts(Fabric* f) {
     delete[] f->verts;
 }
 
-// Deletes the anchor and stick arrays, frees the draw and vertex arrays and calls gxForgetTexture for the fabric.
+// Unused: would release a piece of cloth's pinned points, links between neighboring points, drawing data,
+// vertices and texture. No course supplies the anchor settings needed to create cloth, so the lists of
+// track banners, track flags and banners attached to objects all stay empty.
 void DeleteFabricResources(Fabric* f) {
     delete[] f->anchors;
     delete[] f->sticks;

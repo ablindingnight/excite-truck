@@ -429,8 +429,8 @@ void ClearBoostManager(void) {
     }
 }
 
-// Stops listening to the physics, frees the areas and forgets the bstrlines.tex and bstrarrows.tex textures
-// (ClearBoostManager deletes the manager).
+// Unused: would stop listening for physics updates, free the landing areas and release any line and arrow
+// textures loaded for them. No US event enables these areas, so there is no manager to delete at race end.
 BoostMan::~BoostMan(void) {
     RemovePhysicsListener(this);
     Clear();

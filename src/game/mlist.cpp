@@ -187,8 +187,11 @@ static inline u8 Cull(const MLSphere* sphere) {
 // Empty debug box hook on the track.grf path, which the shipped tracks skip.
 void DebugDrawMListBox(const Mtx33* r, RVec4 a, RVec4 b, RVec4 c) {}
 
-// Returns 0x15 less bit 0x1, 0x4 or 0x10 for each of box->ext x, y, z above r = b * (a + squared distance eye to
-// box->c). CullBox calls it when the visibility byte of the box's sphere is set.
+// Unused: would help choose which scenery pieces to test for visibility once the box's sphere passes.
+// For each box extent at or below the limit, add 1 for x, 4 for y or 16 for z. Only pieces marked
+// with the resulting sum would get their own visibility test. The limit is the multiplier times
+// the sum of the bias and the squared distance from the camera to the box center.
+// No course supplies the required track.grf file.
 u8 CheckBoxFrustumCull(const MLBox* box, ValVec4 eye, f32 a, f32 b) {
     MLBoxExt w;
     ValVec3 d;

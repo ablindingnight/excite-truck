@@ -475,8 +475,9 @@ void HermiteDrone::Draw(void) {
     }
 }
 
-// Sends the drone out on path_entry's path (Take calls it): at key 0's position and rotation, seg 0, t 0, with q0/q1
-// and lightScale0/lightScale1 from keys 0 and 1.
+// Unused: would start a spare scenery model at the first point of a curved route, facing the direction
+// specified there. The first segment would start at time zero with the first two points' rotations and
+// brightness levels ready to blend. No course supplies the track.grf file needed for these routes.
 void HermiteDrone::Start(const HermiteEntry* path_entry) {
     entry = path_entry;
     HermitePathData* path_data = path_entry->data;

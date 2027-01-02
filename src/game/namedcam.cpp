@@ -272,8 +272,12 @@ struct CamOffset {
 
 extern const CamOffset kReturnToCarCamOffset;
 
-// Takes over player `slot`'s camera and starts a transition from it to the fixed camera beside the car
-// (kReturnToCarCamOffset), keeping the car-relative frame in gReturnToCarCamFrames.
+// At the finish or a Tutorial result, saves the driving view and starts a two-second transition.
+// A fallback driving camera replaces the next one if that one is not among the few this move allows,
+// or if the truck's collisions are switched off. When selected, the finish view blends from the updated
+// driving camera toward a point swinging around the truck. Once the event has been over for more than
+// four seconds, the course views used for tips take over.
+// Unused: the game also stores a view beside the truck that nothing reads.
 void StartReturnToCarCam(int slot) {
     ValMatrix look;
     ValMatrix car;
