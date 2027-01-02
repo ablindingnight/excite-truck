@@ -86,7 +86,9 @@ public:
 // MenuItem: game/menuitem.h.
 // MenuDesc: game/menuitem.h.
 
-
+// Before the track loads, fades in the loading screen with the event name as the menu music fades out.
+// Once more than a second has passed since the fades began, the first update with the HOME Menu closed
+// ends the screen. Time in the HOME Menu counts too.
 void ShowKioskLoadScreen(int track, int eve, int difficulty) {
     LoadScreenState state(FindTrackEvent(track, eve), difficulty);
     MenuItem items[] = {

@@ -88,6 +88,8 @@ void CollVolume::Reset(void) {
 // CollShape::Reset (inline, game/collshape.h): the kept copy is in this unit, the first linked one whose vtable
 // needs it.
 
+// Frees every collision shape still on the object's list at destruction, even those hidden from collision checks.
+// Objects reserved for broken sign pieces store their shapes inside themselves and clear their lists first.
 CollVolume::~CollVolume(void) {
     int i;
     for (i = 0; i < nSub; i++) {

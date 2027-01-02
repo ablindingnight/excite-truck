@@ -1088,6 +1088,8 @@ s32 GetCarStartSlot(int i) { return gDeityProxyList[i].start; }
 // Returns the grid AI start time, set two physics steps ahead at reset. The countdown uses a separate message time.
 f32 GetGreenFlagTime(void) { return gGreenFlagTime; }
 
+// Gives the seconds until the scheduled green flag, which loading can delay. Grid release has its own timer.
+// The time left is zero exactly at the deadline and negative afterward. A tick can skip straight past zero.
 f32 GetTimeToGreenFlag(void) {  // until the "green flag!" message (then negative), not gGreenFlagTime
     f32 t = gPhysicsTime;
     return gGreenFlagMessageTime - t;

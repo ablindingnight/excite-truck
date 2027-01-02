@@ -198,8 +198,9 @@ static inline void EnvProject(const ValMatrix* m, const ValVec3& w, ValVec3& d, 
     sy = (256.0f / 3.46f) * d.z / (1.0f + d.y);
 }
 
-// Four rings of terrain samples centered on the truck's horizontal position.
-
+// When a race or replay with one view redraws the truck's reflection map, adds terrain sampled at 20 points
+// on each of four circles around the truck. The circles have radii of 5, 30, 70 and 120 m.
+// Split screen and the truck viewer skip this scenery.
 void DrawEnvironmentRings(ValMatrix* m) {
     u32 r;
     int i;

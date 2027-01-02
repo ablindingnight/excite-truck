@@ -468,9 +468,9 @@ f32 PowInt(int n, f32 x) {
     return r;
 }
 
-// Blends two camera frames: orientation through quaternion slerp, position linearly.
-
-
+// Unused: would blend an interlude camera transition, placing the view partway from the previous camera to
+// the new camera's current position and turning it toward the new camera's orientation. Interludes never
+// play, and the one camera in each course's interlude file has no transition anyway.
 void BlendInterludeCameras(ValMatrix* out, const ValMatrix* a, const ValMatrix* b, f32 t) {
     Quat qa;
     Quat qb;
@@ -659,9 +659,10 @@ InterludeEvent* AddInterludeEvent(void) {
 // The race's event node, for its "interlude_name" key (no US event has one), in the loader and the editor's save.
 ValueNode* GetInterludeEventNode(void) { return GetEvent(GetPhysicsRaceOpts()->event)->node; }
 
-// Loads the interlude for this event (or the override name) from the .val file: its duration and its
-// "action" tables.
-
+// At race setup, looks for an interlude named for the event type. Every course has just the default
+// scene, so the game loads its 2.5-second duration, fixed camera and text message. The scene never plays.
+// Unused: an override name, or else a name set by the event itself, would take the event type's place.
+// Neither is ever supplied. Only the unused editor could start playback.
 void LoadInterlude(const char* name) {
     memset(gInterludeActionList, 0, 64 * sizeof(InterludeEvent));
     for (int i = 0; i < 64; i++) {
