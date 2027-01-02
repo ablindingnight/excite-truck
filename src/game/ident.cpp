@@ -71,8 +71,9 @@ void IdentResetAll(void);
 void IdentNotify(int event);
 void IdentSaveEvent(int event);
 
-// Reserves size bytes for every slot after the base block for another module; *ptr is pointed at the current slot's
-// copy whenever the slot changes.
+// Reserve extra save space after the main profile data. Each of the four profiles gets its own copy
+// of the requested size for truck colors. Selecting a profile switches to its colors. Resetting all
+// profiles makes the first profile current without switching which color data the game uses.
 void IdentRegisterField(s32 a, s32 b, void** ptr, u32 size, IdentFieldClear clear) {
     IdentField* f = &gIdentFields[gIdentFieldCount];
 

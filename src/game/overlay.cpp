@@ -497,9 +497,11 @@ void ChooseOverlays(void) {
     }
 }
 
-// For each view, switches the player to their next overlay (Leave the old, Enter the new), sets its viewport (the
-// view's rect, or the whole screen when full screen) and camera and draws it (a full screen one in view 0 only); a
-// second pass calls DrawPlayer over the whole screen. Race state 3 skips both draws; each view ends with its dash rows.
+// When a view changes overlays, leave the old one if present and enter the new one.
+// First draw each overlay in its own view, drawing a full-screen overlay only for the first view.
+// Then draw each player's overlay details over the whole screen. In both passes the overlay can choose
+// the camera, even after the end-of-race fade when both passes skip drawing the overlays.
+// Runs but does nothing: the dashboard row check after each view in both passes finds no rows to draw.
 void DrawOverlays(void) {
     int i;
     int n = GetViewCount();
@@ -1002,8 +1004,11 @@ void KioskDeadDriverOverlay::Draw(void) {
 }
 
 
-// Enables keyboard bindings, loads the tips sequence, "uifnt_o.gtx" dash fonts and dashboard assets, creates the dash
-// sound player, fills gRaceInfoData, then makes the overlays (with the game mode's) and calls ResetRaceOverlays.
+// Load the camera moves for the loading screen, then enable checks for held keyboard keys. On Wii
+// the game never records a held key. Load the dashboard artwork and fonts (uifnt_o.gtx for regular
+// text and bigtext.gtx for large text). Create the dashboard sound player and prepare the race details
+// and player views. Load the standard overlays and the current mode's overlays, then reset the race
+// display for the start of play.
 void InitRaceOverlays(void) {
     LoadTipsSequence();
     EnableKeyboardBindings();

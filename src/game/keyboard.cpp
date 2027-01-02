@@ -389,8 +389,9 @@ void NameChooser::Backspace(void) {
 // Toggles which character in each paired key label is drawn and entered.
 void NameChooser::Caps(void) { caps = !caps; }
 
-// Arrows move the selection and Enter accepts; Escape deletes a letter, or returns 0 (unhandled) when the name is
-// empty.
+// Move the highlight with the arrows. Button 2 activates the highlighted key. Only Done with a nonempty
+// name accepts the name. Button 1 erases the last character. With an empty name, the keyboard leaves
+// Button 1 for the menu to handle as Back.
 int NameChooser::Key(int key) {
     switch (key) {
     case kKeyLeft:

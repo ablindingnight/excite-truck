@@ -518,8 +518,9 @@ void SetupGroundLayersTev(void) {
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
 }
 
-// Two stages: the normal-generated env map (map 2) scaled by A1 (TEV register 1's alpha), then added to map 0 times
-// vertex color.
+// Sets up a trophy reflection in two stages. The surface normal selects a sample from the environment map
+// (texture 2), scaled by the alpha in TEV register 1. The second stage adds the base texture (texture 0)
+// multiplied by the lit surface color.
 void SetupTevEnvMapModulation(void) {
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_NRM, GX_TEXMTX4, GX_FALSE, GX_PTIDENTITY);

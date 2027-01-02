@@ -559,7 +559,8 @@ void DeleteFabricResources(Fabric* f) {
     gxForgetTexture(f->tex);
 }
 
-// Verlet step with one force for every particle.
+// Unused: no US course supplies the anchor settings for banners.
+// A Verlet step would advance every point from its last two positions with drag and the same force on all points.
 void IntegrateUniformFabric(Fabric* f, const ValVec3* force, f32 drag) {
     f32 k1;
     ValVec3 a;
