@@ -469,8 +469,9 @@ MExtra* FindExtraByTag(ModelInfo* info, u32 tag) {
     return found;
 }
 
-// Finds the first referenced texture node matching tex in gTextureNodes,
-// returning null if none is active.
+// Unused: would find the first texture still in use with the requested number, or give the caller no match.
+// Only the spinning ring pickup would ask for one while drawing, and the game never shows that pickup.
+// Its drawing code also always keeps the normal textures.
 TexNode* FindTexNodeByTex(s32 tex) {
     TexNode* t = gTextureNodes.data;
     for (int i = 0; i < gTextureNodes.count; i++, t++) {

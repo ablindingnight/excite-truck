@@ -827,8 +827,9 @@ ObjDesc::ObjDesc(void) {
     InitObjectDefaults(this);
 }
 
-// Reads the node's "object" children, in the node's local frame when it has one, as a list linked through sibling
-// (the last one read comes first).
+// Unused: would list a composite object's children in reverse file order. If the composite has a position
+// and orientation, its children would be placed relative to them, except for nested composites, which
+// would use their own placement. No shipped object class has the composite type.
 ObjDesc* ParseObjectChildren(ValueNode* node) {
     ValMatrix parent_frame;
     const ValMatrix* parent = 0;

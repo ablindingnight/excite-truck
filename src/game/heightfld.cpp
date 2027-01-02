@@ -223,7 +223,8 @@ static inline f32 Hermite(f32 p1, f32 p2, f32 m1, f32 m2, f32 t) {
     return p1 + (m1 * t + (c3 * t3 + c2 * t2));
 }
 
-// The smooth curve through four evenly spaced heights, between p1 and p2.
+// Interpolate between the middle two of four heights sampled one grid step apart.
+// Use the neighbors on either side of each endpoint to set its slope.
 static inline f32 CatmullRom(f32 p0, f32 p1, f32 p2, f32 p3, f32 t) {
     return Hermite(p1, p2, 0.5f * (p2 - p0), 0.5f * (p3 - p1), t);
 }

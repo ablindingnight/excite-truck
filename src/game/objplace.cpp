@@ -567,7 +567,9 @@ void UpdateSetPlacer(SetPlacer* placer) {
     }
 }
 
-// Rebuilds the slots; if clumping did not change, objects that stay keep their old slots.
+// Unused: after a density or grouping change, the terrain editor would rebuild a layer's list of 128
+// scenery choices, including empty spaces. Scenery points reuse the list every 128 point numbers.
+// If grouping stayed the same, only surplus choices would be replaced. The game never opens the editor.
 inline void MatPlacer::Update(void) {
     if (wasClumpy != clumpy) {
         Rebuild();

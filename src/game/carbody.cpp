@@ -2350,8 +2350,9 @@ void CarBody::ClearStuck(void) {
 }
 
 
-// Puts the car down at `placement` (place: a frame for the body origin; vel; line_start_point; surface_flags) at rest:
-// clears the impulses, wheel loads and gear state.
+// Place the truck at the supplied model position and orientation, with the supplied velocity and no body spin.
+// Give the physics solver the forward speed. Restart course tracking from the truck's new position.
+// Clear accumulated forces and impulses, wheel loads, tire slip and gear state.
 void CarBody::SetState(const CarPlace* placement) {
     ValMatrix frame;
     RVec3 off;
