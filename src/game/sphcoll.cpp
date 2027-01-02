@@ -2281,9 +2281,9 @@ TubeBase::TubeBase(StaticCollObject* obj, u32 swap) : CollShape(obj, swap) {
     }
 }
 
-// Ray from + t*dir against the capsule's side (axis clamped to +-half length 0x28, radius 0x24):
-// the hit if it lies in (0, *t), with its normal.
-
+// Test the ray where it comes closest to the tube's axis, clamping only the point on the axis to the tube.
+// Skip nearly parallel lines. Count a hit only inside the radius and strictly between the start and the limit.
+// On a hit, shorten the limit to that closest approach and give the caller the normal from the axis point.
 int TubeBase::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n) {
     RVec3 hit;
     RVec3 on;
@@ -2521,10 +2521,11 @@ static inline void Shift(ValMatrix* x, const RVec3* c) {
     AddVec3(&x->pos, x->pos, w);
 }
 
-// A shed panel (panelvol.cpp: a part a truck loses, simulated as a particle strip) against an object: its particles
-// are pushed out of a group's box (moving with its body, if any) or a box; a group push of squared length over 10
-// gets the hit effects (ProcessCollisionResponse).
-
+// When a loose truck panel comes within reach of a box or a sphere group's box, try to push its free
+// corners out. Account for the box's movement but ignore its spin. Only for a sphere group, and only
+// if the combined push has squared length greater than 10, send the contact point and push to the
+// collision sound and effects checks.
+// Unused: against a polyhedron, would move each overlapping corner out by its overlap. No polyhedron is built.
 void RagdollShape::Collide(CollShape* other) {
     if (other->type == 'GRUP') {
         f32 dd = DistSq(&this->frame->pos, &other->frame->pos);

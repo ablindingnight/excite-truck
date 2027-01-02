@@ -170,9 +170,9 @@ f32 GetSquaredDistanceToLine(const ValVec3* point, const ValVec3* origin, const 
     return PSVECDotProduct(&d, &d);
 }
 
-// Skip near-parallel faces. Accept 0 <= s < *t and edge tests up to FLT_EPSILON, without the contact flags.
-
-
+// For a mesh ray test, keep the nearest hit from the starting point up to but short of the caller's limit.
+// Skip cells the line misses and nearly parallel faces. Either side can hit, including the edges within
+// rounding tolerance. Give the caller the distance and the face's stored normal only on a hit.
 int RaycastPMesh(PMesh* mesh, const ValVec3* org, const ValVec3* dir, f32* t, ValVec3* nrm) {
     ValVec3* n;
     int hit = 0;

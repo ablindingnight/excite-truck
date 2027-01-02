@@ -117,9 +117,11 @@ struct ScoreRow {
 
 
 
-// The event records box (ep_records.lyt; A on evpath.cpp's event screen or chalpath.cpp's Challenge map): the
-// profile's 5 best rows for one event and tier, with grades, times and trucks, the event's best time and location.
-
+// Press A on the Excite Race event list or while choosing a Challenge event to see the current profile's
+// records for that event and difficulty. The course, event and best time appear above five score rows.
+// Each result shows the truck icon, grade and time. Excite Race shows race time and Challenge shows extra time.
+// Dashes stand in for a missing best time or grade. Empty rows have no truck icon.
+// Back closes the box and restores the previous screen's prompts.
 void ShowEventRecordsMenu(int event, int difficulty) {
     CarIconTable::Acquire();
     CarIconTable* set = gCarIcons;

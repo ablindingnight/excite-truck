@@ -777,8 +777,10 @@ void FreeSpuStream(SpuSample *smp) {
 }
 
 
+// Give the voice the first sample's duration in seconds, even for a pair. The voice adds a margin
+// and uses that time limit only for sounds played without looping.
+// A missing sample would give zero. The voice checks for it before asking.
 float GetSpuSampleLength(SpuSample *sample) {
-    // Returns the sample's stored length or zero for a null sample.
     if (sample != 0) return sample->length;
     return 0.0f;
 }

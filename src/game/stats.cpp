@@ -913,8 +913,9 @@ int CompareStatValues(StatEntry* a, int a_difficulty, StatEntry* b, int b_diffic
     return b->values[b_difficulty].set;
 }
 
-// PoolOffsetToPtr adds the stats string pool's base address to a saved name offset.
-// PoolPtrToOffset subtracts the same base address from a name pointer to get its save offset.
+// After loading or saving, add the start address of the stats string pool to each saved byte offset.
+// Before saving, subtract that address to get the offsets of stat names, high score lists' event names
+// and the player names on those lists.
 u32 PoolOffsetToPtr(u32 offset) {
     return offset + (u32)gStatsStrings->data;
 }
