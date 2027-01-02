@@ -7,10 +7,11 @@
 // in seconds. The race controller in deity.cpp subtracts it from the current time. While laps count, a
 // backward wrap takes a lap away, down to zero. With lap counting off, the controller ignores both crossings.
 // After the first Track call, forward steps stamp the segments left behind with the physics time.
-// To estimate a gap, the game looks up when the leading truck passed the trailing truck's place.
-// With both on one segment it compares their two records. Otherwise it compares with the current time.
-// Whole-lap differences use a separate estimate. In Versus a trailing player's catch-up boost rises
-// from zero at a two-second gap to full at ten seconds.
+// On different segments, compare now with when the leader likely passed the trailing truck's position.
+// On the same segment, use the trailing truck's current fraction along that segment to estimate when each
+// truck reached that fraction of the previous segment. Compare those estimates. Each uses the recorded exit
+// times for the two preceding segments. Whole laps get a separate estimate. In Versus the trailing player's
+// extra speed allowance rises from zero at a two-second gap to full at ten seconds.
 // A race reset starts a fresh time history. Putting a truck back on the track keeps it.
 // Talks to: world, ilresmgr, idealres, deity, carbody, aicar, sfline.
 #include "game/mem.h"

@@ -1,6 +1,6 @@
-// Supplies seven separate sequences of random choices for computer drivers, effects and menus.
+// Supplies seven separate sequences of random choices for computer drivers, effects and loading tips.
 // Startup gives all seven the same pair of starting numbers, then restarts one of them from the clock.
-// Preparing the camera shake pattern and shuffling the songs on the SD card both draw from that one.
+// Camera shake and the shuffle of the SD card playlist use that same sequence. Only the playback order changes.
 // Each draw advances one sequence.
 // Race setup uses the clock and a counter to start three of the seven. A race reset starts those
 // three with fresh numbers while recording a replay and reuses the stored numbers otherwise.

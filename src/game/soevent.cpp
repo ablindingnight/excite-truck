@@ -11,8 +11,8 @@
 // held effects, chunks and the "no such event class" panic never run. LoadSoEvents still reads the two sign events
 // (100 and 101, race.res/sobj.val) and loads bluesign.mod and redsign.mod, never used; trk_sobj.val ships nowhere and
 // no trackwob.val has a soevent entry.
-// ReplayHeldEffects runs but does nothing every tick, even paused. It would repeat the last effect on each truck
-// for "dur" seconds of physics time. This has nothing to do with watching a replay.
+// ReplayHeldEffects finds nothing to repeat each tick, even paused. Unused: it would repeat each truck's last hit
+// effect up to and including its expiry time. For both signs that is the hit's own physics time. Unrelated to replays.
 // Talks to: mutphob, sphcoll, model, random, eve.
 #include "game/raceopts.h"
 #include "game/sphcoll.h"

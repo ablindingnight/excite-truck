@@ -2,18 +2,18 @@
 // InitRaceAi reads the event's "ai" tunables and starts: skill (aiskill.cpp), the proxer (proxer.cpp: each truck's
 // place along and across the track, each pair's time to close), catch-up (catchupval), orbit (orbit.cpp, the rubber
 // band: it scales each computer truck's target speed to hold a place near player 1; off in Crush), an AICarInfo per
-// truck (players' too) and the grades' score table (gradesched). FreeAIRaceData frees them at the world's end. Each
+// truck (players' too) and the grades' score table. World cleanup frees race allocations and deactivates skill. Each
 // race start (ResetRacePhysics: Retry, Restart, replays too) resets catch-up, orbit and the proxer; each unpaused tick
 // UpdateAICarStates updates all three (the proxer's pairs on odd physics frames only). Drivers: CreateAICar gives each
 // computer truck an AIDriver (Excite Race, Crush and the Stunts 2 tutorial have some; the Gate (Zone) and Ring
 // (Freestyle) challenges are solo, Versus has none). Each human truck's HybridDriver gets one too (playcar.cpp), its AI
-// half, driving on the grid, after the finish, for 0.4 s after a respawn and when the player isn't driving. Data: only
-// the tutorials' contests have an "ai" node (chal_eves.val: pit_speed 30 mph, the grid's speed); every other event
-// takes the defaults (pit speed 20 mph). Unused: NullDriver, ParkDriver (no event type or grid def picks them),
-// UpdateProxer (no packet playback), GetGridStartLeadTime (mode flag 0x100: see there). Runs but does nothing: catch-up
-// (every 8th tick it measures player 1's gap to the second-place truck; nothing reads it), the green flag's place (its
-// one reader, the trackside camera frame, which mode 0x14 never shows, is built at physics init under set-up flag
-// 0x800, so from rtt_greenflag_lon), the car number, UpdateRaceAi, empty hooks. Talks to: aicar, playcar, phystask.
+// half, driving on the grid, after the finish, for 0.4 s after a respawn and when the player isn't driving.
+// Only tutorial contests supply an "ai" node (chal_eves.val). Rolling starts use 30 mph there and 20 mph elsewhere.
+// Grid drivers adjust that target for spacing and time. Unused: NullDriver, ParkDriver, UpdateProxer (no packet
+// playback) and GetGridStartLeadTime (mode flag 0x100 stays off). Every eighth tick catch-up checks whether player 1
+// trails the second-place truck. Only then does it measure the gap. No driver uses the result. Only the unused
+// trackside view uses the green flag position halfway round the lap. Its camera is set four seconds of rolling travel
+// before it. The car number goes unread. UpdateRaceAi and other hooks are empty. Talks to: aicar, playcar, phystask.
 #include "game/aistub.h"
 #include "game/orbit.h"
 #include "game/aiwidth.h"

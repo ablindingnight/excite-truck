@@ -6,9 +6,9 @@
 //    of protection after moving the truck back onto the course. Repairing it in place
 //    gives no new protection. Truck hits cannot crash an invincible truck or the player in Crush.
 //    A truck hit by an invincible one skips the final strength test.
-// 3. That test ignores any push towards the truck's roof. Below 30 mph a scenery
-//    hit needs ten times the usual strength. A crash cuts boost, clears engine heat and
-//    records the time and place in the race. Further hits can still dent the truck.
+// 3. That test drops only the part of the push directed toward the roof. Below 30 mph a scenery hit
+//    needs ten times the usual strength. A crash cuts boost, clears engine heat and records the time
+//    and the truck's rank in the race. Further hits can still dent the truck.
 // 4. Dents can spread, leave panels hanging, tear them loose, break glass or knock wheels
 //    off. Crush strips defeated opponents of all four wheels. Repair restores the stored
 //    damage and refits the wheels.
