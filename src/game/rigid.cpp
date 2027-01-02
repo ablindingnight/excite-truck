@@ -349,9 +349,12 @@ void RigidBody::Update(void) {
 
 
 
-// Check the first shape against the ground if present and both flags allow it. Report hits separately, return
-// force and torque and clear both. Refresh inertia, the collision volume and the grid without moving the body.
-// Trucks use the outputs. Panels and path-driven obstacles call Flush with shape ground collision disabled.
+// Test the first shape, if any, against the ground only if the body uses ground contact and the test is enabled.
+// Unless the total impulse weight is zero or nearly zero, convert the weighted averages into force and torque,
+// add them to the totals and report each recorded hit. Give the caller both totals and clear them.
+// Update the inverse inertia in world coordinates, the collision volume and the body's place in the grid
+// without moving the body. Trucks discard both totals when stuck. Loose panels and path-driven obstacles
+// skip the shape's ground test.
 void RigidBody::Flush(RVec3* out_force, RVec3* out_torque) {
     if (Shape() && ground_collision_enabled && uses_ground_collision) {
         Shape()->CollideGround();

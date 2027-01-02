@@ -336,11 +336,13 @@ static f32 RippleDamp(f32 a, f32 b) {
     return d + 0.1f;
 }
 
-// Skip splash checks when the time step is zero or nearly zero. Check trucks that
-// pass the body visibility test, move faster than 2.5 units per second and are less
-// than 50 units from the camera after scaling distance for the view. Check rippling
-// and shallow pools first if present. The game always treats the track as having water,
-// so it then checks the wheels even on courses without pools.
+// Skip splash checks if game time has advanced by zero or nearly zero since the last update.
+// Check trucks moving faster than 2.5 metres per second and less than 50 metres from the camera
+// after scaling distance for the view. In split screen use the smaller scaled distance.
+// Skip the truck in both views if either camera follows it and hides its body.
+// For each qualifying truck, check attached wheels against the water level even on courses without pools.
+// The game always treats the course as having water.
+// Unused: rippling and shallow pools would be checked first. No course supplies either kind.
 void SplashCars(const EfxEntry* car_entry, int n) {
     f32 far = 2500.0f;
     if (FAbs(GetWorldFrameTime()) <= FLT_EPSILON) {

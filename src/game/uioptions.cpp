@@ -489,7 +489,8 @@ public:
     }
     // Clears gCreditsPrompt, so CanOpen refuses again; runs as ShowOptionsMenu returns.
     virtual ~CreditsPrompt(void) { gCreditsPrompt = 0; }
-    // Shows the credits prompt if the saved career path check passed and hides it otherwise.
+    // On entering Options, show the credits prompt if the player had passed every Super Excite cup
+    // when the screen was built. Otherwise hide the prompt.
     virtual void Enter(void) {
         if (unlocked) {
             UIShowGroup(kOptGroupCreditsPrompt);
