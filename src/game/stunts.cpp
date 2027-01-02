@@ -1793,7 +1793,9 @@ inline CarHitTracker::CarHitTracker(StuntFactory* h, int c) : Tracker(h, c) {
 // Sets a 0.001-second collection window and disables generic count stats because jumps are reported separately.
 inline JumpComboTracker::JumpComboTracker(StuntFactory* h, int c) : CountTracker(h, c, 0.001f, kStatNone) {}
 
-// Starts a count tracker with a 0.5 window and kStatNone, clearing the throw sequence handle and active flag.
+// Starts with no terrain change to watch and no trucks being tracked for a Car Throw.
+// Each throw restarts a half-second window for grouping throws. The game scores the group
+// without adding a separate throw count to the award statistics here.
 inline ThrowTracker::ThrowTracker(StuntFactory* h, int c) : CountTracker(h, c, 0.5f, kStatNone) {
     handle = 0;
     active = 0;

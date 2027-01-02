@@ -18,7 +18,8 @@
 #include "game/log.h"
 #include "game/moduletag.h"
 
-// Only 24 and 32 bits per pixel are supported.
+// Unused: would accept 24 or 32 bits per pixel when reading a TGA brush. The game never opens the terrain
+// editor, and the disc file system cannot list the brushes.
 int IsTgaBppSupported(u32 bpp) {
     return bpp == 32 || bpp == 24;
 }

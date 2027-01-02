@@ -107,7 +107,8 @@ int GetTerChunkInWindow(int center, int range, int dir, int k) {
     return (dir * (k - range) + (gTerrainChunkCount * 100 + center)) % gTerrainChunkCount;
 }
 
-// Unused: the empty list keeps the streaming update from reading the saved position.
+// Unused: would supply the followed truck's saved position so the game could load nearby terrain chunks.
+// All eight terrain chunk lists are empty, so the streaming update skips that step.
 ValVec3* GetTerChunkPrefetchPos(void) { return &gTerChunkPrefetchPos; }
 
 // Read chunklist count, load the far models and reset prefetch and draw state. With count zero the chunk

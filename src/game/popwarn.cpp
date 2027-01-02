@@ -1004,8 +1004,9 @@ public:
     FixedSimpleArray<Entry, 10> list;  // offset 0x18
 };
 
-// The demo main menu: works out which modes are open, then runs the menu (career and challenge go
-// through their difficulty popups). Returns the chosen entry.
+// After profile selection, checks which modes are open and runs the main menu. Excite Race and Challenge
+// open difficulty menus, and Back from either returns to the main menu. Returns the choice or Back.
+// Once a difficulty has been chosen, that difficulty menu opens first the next time, before the main menu.
 int ShowMainMenu(void) {
     // Determine unlocked career and challenge menu tiers and build the list of active mode badges.
     gMainMenuMode = 0;

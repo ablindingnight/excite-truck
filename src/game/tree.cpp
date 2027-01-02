@@ -89,7 +89,7 @@ struct TFileArray {
     T* data; // offset 0x4
 };
 
-// A copy of a file array, allocated with tag.
+// Allocates a list under the given tag. The list shares all its entries with the file.
 template <class T>
 SimpleArray<T>* CopyFileArray(const char* tag, TFileArray<T>* f) {
     SimpleArray<T>* a = new (tag) SimpleArray<T>(f->data, f->n);
