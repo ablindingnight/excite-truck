@@ -10,7 +10,8 @@
 //    A restart during a disc error goes to the Wii Menu, unless the "error" is just a released Reset button.
 //    The other requests return to the Wii Menu or shut down the controllers and power off.
 // For movies, two lookup textures let GX read linear rows as tiles. Four texture stages combine the
-// brightness and color planes into a screen rectangle, with an optional transparency plane.
+// brightness and color planes into a screen rectangle.
+// Unused: a separate plane would control transparency, but none of the three US movies has one.
 // Talks to: app, file, mem, bg, rmemcard, rjoy, spu, sdmp3, gx, homebtn, discerr and tevbink.
 #include "game/prof.h"
 #include "game/sdmp3.h"

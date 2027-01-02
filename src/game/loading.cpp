@@ -1,18 +1,18 @@
 // The loading screen before each race, and the tips camera behind it. A race (gamedo.cpp SetupGameDo) shows it twice:
-// 1. The menus' load screen (loadscrn.cpp) calls LoadingBegin, which picks the title (the country, or "Tutorial"), the
-//    subtitle (the event's name), the goals and a tip; loadscrn draws it and LOADING for 1 s, fading in from black.
+// 1. Before the track loads, the menu chooses the country or Tutorial title, event name, goals and a tip.
+//    The screen fades in with LOADING and ends on the first update past one second with the HOME Menu closed.
 // 2. Once the track has loaded, the race overlays (LoadTipsSequence) put it up again over the live track: the picture
 //    (loadback.img) fades out at 0.3-1.3 s; the tips camera glides between the course's named views (camera3.val
-//    tips_sequence: mostly 3 s holds and 60 s glides, looping). The race waits, green flag put off (deity), every truck
-//    held braked (carbody), engines faded (engsnd), until remote 1's 2 button (OK) starts it (LoadingSkip: the race
-//    restarts through black as the boxes slide off right); + opens Sound Options. Retry and the escape menu's Restart
-//    don't show it again. Tutorials: no boxes, no wait; it fades out at 0.5-1.5 s.
+//    tips_sequence: mostly 3 s holds and 60 s glides, looping). The green flag waits, trucks brake and engines
+//    fade. While waiting, with no fade to or from black, only Remote 1 can choose either action. Pressing 2
+//    restarts the race through black as the boxes slide right. Pressing + opens Sound Options.
+//    Retry and Restart skip this screen. Tutorials have no boxes or wait. Their screen fades out at 0.5-1.5 s.
 // After the race: a black frame with only LOADING (loadscrn.cpp FinishLoadingScreen) as the menus come back.
 // Boxes: Excite Race (1 player): Stars Required (grade B's cutoff, S's once the cup is passed), Time Limit (the race
 // clock's), Laps; Challenge (Zone, Freestyle, Crush): a random tip of that mode; Versus (2 players): neither. Bars by
-// difficulty: green 0 (Excite, Normal, Versus), red 1 (Super), blue 2 (Mirror). The tips camera also films the results
-// from 4 s after the race ends (namedcam) and in tutorials. Unused: the record rows, GetRecordString (3 rows listed).
-// Never true or seen: the command-line tests (none passed); the start-line camera (reachable courses have legs).
+// difficulty: green 0 (Excite, Normal, Versus), red 1 (Super), blue 2 (Mirror). The tips camera also appears in
+// tutorials and films results once the event has been over for more than 4 s. Unused: record rows (only the three
+// goals are listed), launch options that would skip this screen and a start-line view for courses with no named views.
 // Talks to: loadscrn, overlay, gameloop, tutorial, namedcam (the camera), pathcareer, betarace, grades, deity, physics.
 #include "game/namedcam.h"
 #include "game/cammgr.h"

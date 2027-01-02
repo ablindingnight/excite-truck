@@ -8,9 +8,9 @@
 // Each player entry also gets space for 501 laps. Neither actual finish times nor lap times go in.
 // In race play, the end-of-race pass marks remaining cars as finished without a time, including
 // computer opponents. It assigns places, then splits one point per race lap into three equal shares, even
-// with fewer cars, for first to third place. First also gets the remainder. The game calculates bonuses,
-// but the recording callbacks store nothing.
-// Unused: sorting by qualifying lap and awarding a bonus for a field larger than ten cars.
+// with fewer cars, for first to third place. First gets the remainder. The game calculates bonuses in this table,
+// but the recording routines save none of them. Unused: qualifying would sort by best lap. With more than ten
+// cars, a race would pass player one's finishing place to an empty bonus routine. The field holds at most eight.
 // A race reset restores result defaults and resets lap entries unless locked. Replay locks them before
 // restarting physics and unlocks them on exit. Reset always refreshes the lap count. World shutdown frees the tables.
 // Talks to: world, phystask, physics, csreplay, gameloop, carinfo, cartype, amaster, deity.

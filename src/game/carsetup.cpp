@@ -1,11 +1,12 @@
-// The garage model and race physics start with the same default truck, then read Chassis, Transmission
-// and EngineNormal from its .car/physics.val. Excite Race, Challenge, Versus and Tutorial share this setup.
+// The garage model and every race mode start with the same truck settings, then read
+// Chassis, Transmission and EngineNormal from the truck's .car/physics.val.
 // Pounds become kilograms, inches become meters and horsepower becomes watts. Gear ratios and RPM stay as written.
 // The loader checks for Front and Rear but reads the spring and damper settings from Chassis. Both callers
 // replace the temporary wheel radii with the sizes for the selected wheels.
-// Race physics also applies nine multipliers kept in memory by vehicle name. They stay at 1 because the
-// garage never opens the tuning sliders. The truck's look still adjusts mass, grip and slip afterward.
-// App startup clears all 32 slots. Retry, Restart and replay keep the entries.
+// Race physics applies nine tuning multipliers per vehicle name. All stay at 1 because the garage
+// never opens the tuning sliders. Runs but does nothing: a second step would scale mass, grip and tire slip to match
+// a player's truck look, but no look is ever saved, so every truck gets factors of 1.
+// Startup clears all 32 tuning entries. Retry, Restart and replay keep them.
 // Talks to: carbody, caruimod, cartype, masslist, valtable.
 #include <math.h>
 #include <stdio.h>

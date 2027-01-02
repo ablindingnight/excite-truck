@@ -1,6 +1,6 @@
 // Road markings, tree shadows and Ring Challenge arrows follow the shape of the ground.
-// US courses build a top-down map of the terrain during play. A course with that map already
-// saved as swlmap.tex would skip building road pieces from racing lines.
+// US courses build a top-down terrain map during play. Unused: a saved map would skip building road
+// pieces from racing lines. No course supplies swlmap.tex.
 // The game follows up to three racing lines, stopping if the next line is missing or repeats
 // the first. Only lines with road records supply pieces. The active ground settings supply road textures.
 // A placed tree gets a shadow if its type has shadow settings.
@@ -11,7 +11,7 @@
 // draws the markings on the same triangles as the ground beneath them.
 // Tree shadows draw before the world map and ocean. Roads and arrows draw afterwards.
 // Roads combine the top-down map, road texture and a mask that controls opacity.
-// If a texture is missing, the game discards the triangles waiting for that texture.
+// An unassigned texture drops the queued triangles. Failure to load a named texture stops the game.
 // Ground cleanup releases the lists of markings and their textures.
 // Talks to: groundvis, gmat, swlmap, tree, ringchal, preload, idealline, umat, texture, mrender.
 #include "game/ilpos.h"
