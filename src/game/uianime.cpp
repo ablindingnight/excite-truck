@@ -2,16 +2,17 @@
 // 1. Before opening a dialog, try a_<layout name>.val or the file chosen for this opening.
 //    Save the tracks for the new window. A nested dialog gets its own set. Closing it frees
 //    that set and returns to the previous window's animations.
-// 2. Start with "present" if the previous layout name is empty or matches a parent entry,
-//    if the file accepts any parent, or if the caller requested reverse. Otherwise start with
-//    "unpresent" backwards. A window can still change direction while open.
-//    On close, Back (result -1) selects "present" backwards. Other results select "unpresent"
-//    forwards. An abort can cut the close short. No tracks in the selected direction means no delay.
+// 2. The first dialog uses "__first" as the previous layout. Play "present" if the file lists
+//    the previous layout as a parent, accepts any parent or the caller requests reverse.
+//    Otherwise play "unpresent" backwards. An open window can change direction.
+//    On close, Back (result -1) plays "present" backwards. Other results play "unpresent"
+//    forwards. No tracks in the selected direction means no delay.
 // 3. The longest track in each direction sets the duration. Interpolate position, scale and
 //    opacity between frames and hold the end pose of a shorter track.
 // 4. Named effects such as the credits fades run on their own clock even while the menu is open.
 //    Starting one stops competing effects on the same index. Apply active effects last, replacing
 //    the ordinary pose. They keep applying the last frame until stopped unless set to end automatically.
+// Unused: an empty previous name would also start "present". An abort could cut closing short, but none is requested.
 // Talks to: uiapi, widgetwin, window, uictx, valtable, achview and credits.
 #include "game/mem.h"
 #include <string.h>

@@ -4,8 +4,9 @@
 //    request two sparks of each kind. A hard impact uses the strength of the blow to choose how much
 //    debris and how many sparks to throw. Breaking a headlight or window can throw glass separately.
 // 2. Nearby trucks kick up ground, except one whose view hides its body. Only wheels that are still on
-//    and touching the ground count. In split screen the nearer view counts. A wheel may throw a piece
-//    for skidding or, failing that, for spinning fast, at most one each time it is checked.
+//    and touching the ground count. In split screen, the game adjusts each camera's distance for
+//    its field of view and uses the shorter result. A wheel can throw at most one piece per check,
+//    first for skidding or, failing that, for spinning fast.
 // 3. Short sparks last half a second and long ones a second. Draw their fading trails separately for
 //    each view, accounting for camera motion unless the view just cut. Glass spins for two seconds.
 // 4. Reset removes the sparks, glass and chunks. Teardown removes the event handlers and frees the effects.

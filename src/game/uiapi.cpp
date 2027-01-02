@@ -3,9 +3,10 @@
 // runs the main menu, truck selection, records, options and save prompts.
 // At startup the game loads the menu artwork, fonts and sounds. It releases them before loading a race
 // and sets them up again on return to the menus. Retry, Restart and replay skip this menu setup.
-// Unused: a lighter setup would skip the main menu resource pack and load just two of the arrow images.
-// Opening a dialog clears queued input. The window runs until it gets a result or the game calls
-// for an abort. A menu can supply its own check each frame to end the dialog without a button press.
+// Unused: a lighter setup would skip the main menu pack and request just two arrows. Both images are missing,
+// so both requests would get the same substitute artwork.
+// Opening a dialog clears queued input. The window waits for a result. A menu can check each frame whether to
+// close the dialog without a button press. Unused: a separate abort could close it, but the game never asks for one.
 // Afterwards the game restores the previous dialog's check and remembers which layout just closed.
 // The next menu startup resets that history.
 // OK and Yes/No boxes ask the window underneath to hide one group of controls, if present,

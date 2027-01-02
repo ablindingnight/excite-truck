@@ -10,9 +10,9 @@
 //    positions. Dents bend the body, and a second model shows the suspension up close.
 // Runs but does nothing: the driver draw. The model checked for each truck lacks
 //    both joints that could supply a driver figure.
-// Unused: a blink would hide the body and flexible parts. The cockpit view would show
-//    instruments and the suspension view would show wheels and suspension without the
-//    body. The blink switch stays off and the game selects neither view.
+// Unused: a blink would hide the body and flexible parts, but the blink switch stays off.
+//    The game selects neither the cockpit view nor the suspension view. The cockpit would
+//    lack working gauges. The suspension view would show wheels and suspension without the body.
 // Talks to: world, animobj, carbody, wheelmod, drivmod, model, mrender and stuntpart.
 #include "game/shadowvol.h"
 #include "game/bonemgr.h"
@@ -209,7 +209,9 @@ void SetupNeedleSliderFromNodes(NeedleSlider* s, ValueNode* node, const char* na
     }
 }
 
-// The slider's y and z for the current source value.
+// Unused: the game never shows the cockpit dashboard. Its speedometer slider would turn the truck's horizontal
+// speed into two numbers and use each as a sideways offset for its own part of the cockpit. Both would be zero
+// because no US truck defines the slider.
 void CalculateSliderPosition(NeedleSlider* s, f32* y, f32* z) {
     *y = s->by + *s->src * s->ky;
     *z = s->bz + *s->src * s->kz;

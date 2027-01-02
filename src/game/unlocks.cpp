@@ -7,10 +7,10 @@
 //    the lists hide Dynamo and up.
 // 2. A truck's _E (also extreme, special chassis; on screen a star, "a new paint job"): 10 races or 3 S grades in it,
 //    repeats included. A race = an event that gave a score (not finishing gives none); _E runs count for the base.
-// 3. Mammoth ("Monster Truck"): every _E open, or Mirror complete (the same S rule on the Mirror tier). Mammoth_E
-//    ("Crazy Monster Truck"): Mirror complete. No flag is saved. Paint is never locked.
-// After each career event RunCareerPath (pathcareer.cpp) shows new trucks, the driven truck's _E and Mammoth (only with
-// the last _E: one opened by Mirror alone just appears); evpath.cpp BrowseCareerEvent then shows Mammoth_E. Career's
+// 3. Mammoth ("Monster Truck") opens with all 19 regular _E versions or an S on every Mirror event's top score.
+//    Mammoth_E ("Crazy Monster Truck") needs those Mirror grades. Neither unlock is saved. All colours are open.
+// After a career event, unless every attempt was quit, the game can announce new trucks and the driven truck's new _E.
+// The last regular _E can reveal Mammoth. Mirror can add it silently and announces Mammoth_E separately. Career's
 // list greys locked trucks (the garage refuses them); Versus omits them and the 19 _E (Mammoth, Mammoth_E show once
 // open); Challenge and tutorials set the truck. Dead (proof at each): the unlock-all switch, each row's flag, the RANK
 // rows, GetExcitePoints, GetExtremeUnlockReason's career text. Talks to: achieve, pathcareer, locale.
