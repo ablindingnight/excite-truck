@@ -986,6 +986,7 @@ void CenterArtElem(ArtElem* art_elem) {
 
 /* The 2D helpers below are invented. */
 
+// Take the 2D dot product. Its sign tells which side of the gate line a point lies on, with zero on the line.
 static inline f32 Dot(const V2& a, const V2& b) { return SumProd(a.x, b.x, a.y, b.y); }
 /* Dot of a turned a quarter (a.y, -a.x) with b. */
 static inline f32 Cross(const V2& a, const V2& b) { return SumProd(a.y, b.x, -a.x, b.y); }

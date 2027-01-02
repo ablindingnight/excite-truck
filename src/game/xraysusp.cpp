@@ -129,8 +129,10 @@ XraySusp::~XraySusp(void) {
 }
 
 
-// Unused: offsets the hub inboard and aims the mounts relative to that point (see top).
-
+// Unused: would draw one side of the X-ray front suspension. No playable view draws it. The hub would sit
+// 8.5 inches inboard of the wheel. The mounts would aim at points above and below the hub along the wheel's
+// up axis. The shaft would line up with the shock. The spring would stretch or compress to match the distance
+// between its ends measured along the truck's up axis.
 void DrawXraySuspensionSide(XraySide* suspension_side, const ValMatrix* root, const ValMatrix* wheel) {
     ValMatrix w;
     ValMatrix hub;

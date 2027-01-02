@@ -1102,10 +1102,11 @@ void StartBestMipLoad(TexCache* cache) {
     }
 }
 
-// Unused: the request for a larger cache would leave its size unchanged. Asking for the blend setting
-// here would halt the game. Neither diagnostic would print a message through the silent debug printer.
+// Unused: would leave the texture cache's size unchanged and print nothing. Nothing asks for a larger cache.
 void TexCacheInflate(s32 kilobytes) { DebugPrint("texcache: won't inflate cache to %dK", kilobytes); }
 
+// Unused: would read a texture's blend setting, then stop the game without printing it. Nothing asks for
+// this diagnostic.
 void TexZHint(s32 id) {
     DebugPrint("the z hint is %x", gTextureList[id].res->zhint);
     GamePanic("texture.cpp");
