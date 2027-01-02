@@ -757,10 +757,11 @@ int ColorPick::Key(int key) {
     }
     return handled;
 }
-  // uiapi.cpp: the lite-mode blinker art
-// Colour chooser: a sliding strip of colour swatches (faded and clipped at the edges) with arrows that
-// flash when stepped; without a car (or hidden) it shows its label instead.
 
+// In Versus, show the color strip while the truck's color picker has focus. Fade and clip swatches at the edges.
+// Center the saved color immediately when the truck changes. Slide to a new color over a quarter second.
+// Each arrow appears only if another color lies that way. A step nudges that arrow outward if still visible.
+// Out of focus, show the color name instead. The label is blank until a truck is assigned.
 void ColorPick::Draw(void) {
     if (this->vehicle && this->IsSelected()) {
         f32 x;

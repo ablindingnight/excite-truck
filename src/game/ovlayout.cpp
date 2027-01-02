@@ -599,8 +599,8 @@ DynamicSimpleArray<T>* LoadElems(ValueTable* table, const char* name) {
     return a;
 }
 
+// Find the first layout entry with the requested name, ignoring case. Give the caller no entry if none matches.
 template <typename T>
-// The element with that name (case ignored), or NULL.
 T* FindIn(const char* name, DynamicSimpleArray<T>* a) {
     int i;
     for (i = 0; i < a->count; i++) {

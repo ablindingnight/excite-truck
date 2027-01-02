@@ -517,10 +517,12 @@ static inline int PitMode(CenterLine* track) {
     return r ? r->type : 3;
 }
 
-// TV camera, mode kCamTv (unused, see top): on a region change picks a random camera of the best region, eases a
-// moving one by the car's progress through the region, adds shake and funky fov, runs the camera's type, then rumble
-// and focus. With fewer than 2 TV cameras, a grid-snapped zoom camera; with no region, an overhead view.
-
+// Unused: would place and aim the TV view's camera for a truck. No event requests the TV view. With fewer
+// than two TV cameras, the view would zoom from a grid point near the truck. With two or more, each change of
+// camera region would pick a random camera there. If no region could supply a camera, the view would look
+// down from above the truck's roof and tilt with the truck. Moving shots would follow the truck's progress
+// through the region when the game tracks distance along the course. Shots could zoom, shake or vibrate
+// as trucks pass. The focus setting would set a distance, but the game draws no blur.
 void UpdateTvCamera(int mode, CamRec* r) {
     IdealFollower* track = r->car->src->Ideal();
     int group;
@@ -848,9 +850,11 @@ void GetLinePointAt(CenterLine* src, f32* out, f32 at) {
 }
 
 
-// Finds where the looping path `track` crosses the circle of squared radius `r2` around `c`, between
-// path positions a and b (b may have wrapped past the loop end), by bisection.
-
+// Unused: would search a stretch of course, even one that crosses the lap boundary, for where it meets a
+// camera region's circle. It would halve the stretch again and again, keeping the end whose squared distance
+// from the center is closer to the squared radius, and give the distance along the course at an end close
+// enough to the circle, or at the first end once the stretch is tiny. No course has TV camera regions. If no
+// segment crossed a circle, the region setup would search once on each side of the nearest point of the course.
 f32 FindTrackCircleIntersection(CenterLine* track, const f32* center, f32 a, f32 b, f32 radius_squared) {
     V2 qa;
     V2 qb;
@@ -1088,9 +1092,11 @@ int CamRegion::Weight(CarBody* car, f32* weight, int type) {
     return ok;
 }
 
-// One "cam" table: position, extras, field of view ("new_fov", or old-style "fov" * 0.75), type and
-// flags, plus an optional end pose ("x_a"...) the camera moves to.
-
+// Unused: would load one TV camera shot, skipping any that lacks a position, field of view or shot type. No
+// course supplies a TV camera. At either end of a shot it would use the newer field of view if supplied,
+// otherwise three quarters of the older value. Some shot types would add shake or vibration to the view.
+// Only a complete second position would make a moving shot. Missing end settings, including the field
+// of view, would keep their starting values.
 int TvCamera::Load(ValueNode* node) {
     if (node->Has("x") && node->Has("y") && node->Has("z") && (node->Has("fov") || node->Has("new_fov")) &&
         node->Has("type")) {

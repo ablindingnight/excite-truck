@@ -327,8 +327,9 @@ void MemFreeType1(void* p) { MemFree(p, 1); }
 // Passes a MemAllocPhys block to MemFree with expected type 2.
 void MemFreeType2(void* p) { MemFree(p, 2); }
 
-// Scalar delete releases storage through MemFree with expected type 3.
-// Array delete releases storage through MemFree with expected type 0.
+// Both forms of delete release storage through the game's allocator. A single object must match
+// a single allocation (type 3), and an array must match an array allocation (type 0).
+// Unused: both would ignore a null pointer if the allocator's enable switch were on. Startup leaves it off.
 void operator delete(void* p) { MemFree(p, 3); }
 
 void operator delete[](void* p) { MemFree(p, 0); }

@@ -35,6 +35,7 @@
 // These uncalled, reconstructed functions retain 0.0f and 1.0f before -1.0f in this unit's constant order.
 // That order does not prove original functions, their bodies or their source placement.
 static f32 MassListZero(void) { return 0.0f; }
+// Unused: this reconstructed helper would supply 1.0 to keep the constants in order. Nothing calls it.
 static f32 MassListOne(void) { return 1.0f; }
 // The sign that mirrors an offset to the other side of the car.
 static const f32 kMassListMinusOne = -1;
@@ -210,9 +211,9 @@ void ApplyCarSetupToPhysics(int car, const CarSetup* setup) {
     x->rear_coupling = MVec4(1.29607821f, 0.0f, 0.0f, 0.216013029f);
 }
 
-// Sets a car's body from a matrix (rows + origin) and its linear/angular velocities: the rotation is
-// converted to a quaternion (Shoemake) and stored conjugated.
-
+// Unused: would hand the physics solver a network truck's position, rotation, velocity and spin after a
+// timeout or a motion prediction, storing the rotation as the conjugate of the quaternion made from the
+// truck's axes. No race puts a network truck on the course.
 void SetMassListMotion(int car, const ValMatrix* mtx, const ValVec3* vel, const ValVec3* avel) {
     MassSet* s = &gMassLists[car];
     MVec4 q;
