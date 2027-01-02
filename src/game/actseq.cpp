@@ -1,11 +1,14 @@
-// Action sequences: scripted track events from actseq.val (and the event's own
-// action_sequence_file). A sequence holds up to 64 events (obstacles, camera shakes, track effects,
-// sounds, text, ring masters, world morphs, physics paths, surface changes, embedded effects,
-// triggers, lightning), is started forwards or backwards by a trigger, runs until every event is
-// done and then resets or stays finished; laps outside its active range park it. A rumble sound
-// and an on-screen text line are shared.
+// Action sequences run scripted track events. A "?" bubble or another sequence can start a ready sequence.
+// The game loads the race event's action file if specified. No course supplies the common actseq.val.
+// A sequence holds up to 64 events. They can change terrain, move objects along paths, shake the camera,
+// play sounds, show track or embedded effects, activate rings, trigger another sequence or call lightning.
+// On the first update that finds no events still running, the sequence becomes ready again if set to repeat.
+// Otherwise it stays finished. Only ready sequences go on hold when the highest current player lap is outside
+// the allowed range. They become ready when that lap is in range. Sequences share one rumble sound.
+// Unused: sequences could run backwards, but every start asks for forward play. Scripts could also throw
+// obstacles, change surfaces or show a shared title and message. No shipped script requests those events.
 // Main type: ActionSequence, with one *_ASE class per event kind.
-// Talks to: phystask (runs inside the physics tick), mgroup (morphs), crushmaster, sound, valtable.
+// Talks to: phystask, betarace, mgroup, ring, sound, valtable.
 #include "game/actseq.h"
 #include "game/arenabnd.h"
 #include "game/ring.h"
@@ -834,7 +837,9 @@ public:
         }
     }
 
-    // Sets the morph group position if there is a group, otherwise the indexed world morph weight.
+    // Set how far the terrain has changed across the named group of regions. All 435 terrain morph events
+    // name a group.
+    // Unused: a morph without a group would set the amount of change for one numbered region.
     void Set(f32 t) {
         if (group) {
             SetMorphGroupPosition(group, t);
@@ -1270,8 +1275,9 @@ public:
         start = gPhysicsTime;
         return 0;
     }
-    // ActionSequence::Update switches the surfaces and event IDs after the delay.
-    // When the change expires it restores the surfaces and clears the IDs.
+    // Unused: would change the surface of each object in the selected group and restore its saved event ID
+    // once the delay has passed. On a later update past the end of the change, each object would get its
+    // original surface back and lose its event ID. No course requests this surface change.
     virtual void Update(void) {
         if (state == 2) {
             f32 now = gPhysicsTime;
@@ -1776,7 +1782,8 @@ void CameraShake_ASE::Stop(void) {
 }
 
 
-// Starts the track effect at zero before Load supplies the spawn parameters and marks it ready.
+// Creates an inactive track effect. Loading the effect sets its delay, duration, position and velocity
+// and leaves it ready to start.
 TrackEffect_ASE::TrackEffect_ASE(void) : state(0) {}
 
 // Clears the track event's state at deletion without retracting any spawn messages already queued.

@@ -3,9 +3,11 @@
 // The game tries S, A, B, C and D in order and gives the first grade whose minimum the score reaches.
 // It skips missing or negative minimums for S through C. Loading a table always sets D's minimum to zero,
 // even if the table specifies a higher score. A score below every minimum gets no grade.
-// Excite Race uses the table's passing grade, with B for a missing or unknown letter. Challenge uses
-// a separate goal for each event. All six goals require S. Both modes check the grade on the player's
-// best saved score for that event and difficulty. Without a saved score the player has yet to pass.
+// Excite Race checks the event's passing grade, which defaults to B if the letter is missing or unknown.
+// Challenge sets a goal for each event. All six require S. Both modes check the grade on the player's
+// best saved score for that event and difficulty. No saved score means no pass.
+// When the player returns to an event in a cup they have passed, the Excite Race loading screen shows
+// how many stars it takes to earn S. The event's passing grade stays the same.
 // Results screens use a special symbol for S and ordinary letters for A through D.
 // Talks to: gradesched, eventpath, pathcareer, loading, awards, recscreen.
 #include <string.h>

@@ -1,19 +1,19 @@
-// Drives computer trucks, and player trucks on the grid, after the finish, just after a respawn or when the event stops
-// the player driving. Outside pauses and interludes, six passes on odd physics frames refresh speed and time, spot
-// stuck trucks, scan traffic, pick a point and speed (adjusted for passing, clearance and obstacles), set controls
-// (heat caps boost) and clear follower counts. Sleeping drivers only refresh and brake. Every 128 active updates a
-// driver checks lost time and impairment. Stuck trucks keep their target and reverse only with both rear wheels down.
-// Unused: freezing physics would make the drivers brake. No truck pulls off the track for a pit stop.
-// Orbit (orbit.cpp; not in Crush) is the rubber band: each AI truck takes a free role, a place to hold relative to
-// player 1 that drifts slowly between two distances (orbit.val: within 360 m behind to 270 m ahead). Its target speed
-// factor runs from max_sf at 30 m or more behind that place to min_sf at 90 m or more ahead (by table, 0.85-1.14 down
-// to 0.42-1.00), clamped mostly tighter from 30 m behind to 240-360 m ahead of player 1; at max_sf and over 50-400 m
-// behind player 1 it gets up to 0.6 more, most on straights. It has infinite turbo and no extra air gravity unless 2400
-// m ahead of its place (nearly always), no collision shapes 210-330 m or more behind it, and seeks obstacles past 150
-// or 600 m ahead (both by table). Over 200-400 m behind player 1, going straight over 100 mph but under target speed,
-// it gets a catch-up push. Unused: following (follow budget 0), Orbit park (park_lon 99999), the debug rival chase
-// (gGameFlags never gets 0x20), the 5-13 s passing-nudge delay (pass_hys_min/max: needs a NaN or infinite nudgeTime,
-// only ever 0 or -1), gAICommands (unread), gAiDriverList (unfilled). AITune: aiexc.h; flags: aiflags.h.
+// Drives computer trucks and takes over for players on the grid, at the finish, just after respawn or on event orders.
+// Outside pauses and interludes six passes on odd physics frames get speed/time, spot stuck trucks, scan traffic,
+// pick a point and speed for passing, clearance and obstacles, set controls and clear follower counts. Sleeping drivers
+// refresh and brake. Every 128 active updates drivers check lost time and impairment. Stuck trucks keep their target
+// and try reverse only with both rear wheels down. Heat can block boost until a computer driver's heat timer expires.
+// Outside Crush, Orbit adjusts AI speeds. It can turn off when time runs short. While player 1 races, each AI racer
+// takes a free target gap relative to player 1. Gaps drift within limits of 360 m behind to 270 m ahead, then freeze
+// at actual gaps in the last 640 m. From 30 m behind its target to 90 m ahead, a truck's base speed factor falls from
+// the table high (0.85-1.14) to its low (0.42-1.00). Near player 1 (30 m behind to 240 or 360 m ahead), most tables
+// limit that factor more tightly. Difficulty can trim it. A truck near the top factor, over 50-400 m behind player 1,
+// gains up to 0.6, most on straights. Until 2400 m ahead of target, the truck skips the 1.7 air gravity multiplier and
+// clears heat if boost is allowed. Over 210-330 m behind target it drops collision shapes. Over 150 or 600 m ahead of
+// target and above 10 mph it aims for obstacles. Over 200-400 m behind player 1, above 100 mph, below target speed and
+// steering nearly straight, it gets a push. Unused: freezing physics would brake trucks. No pit stops, following,
+// Orbit parking or debug rival chase occur. The 5-13 s pass delay needs a nonfinite timer, but it only takes 0 or -1.
+// No one reads the AI commands or fills the extra driver list. See orbit.cpp, orbit.val, aiexc.h and aiflags.h.
 #include "game/orbit.h"
 #include "game/vec3_inl.h"
 #include "game/v2ops.h"

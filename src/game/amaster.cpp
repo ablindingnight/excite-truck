@@ -251,7 +251,8 @@ int HandleMasterKey(int p, u16 key) {
     return gCurrentArenaMaster->HandleKey(p, key);
 }
 
-// No event creates this overlay. The inherited draw result would end it immediately.
+// Unused: would ask the event to draw its post-race overlay. No event requests one, and the default
+// response would end the overlay on its first draw.
 int DrawArenaPostRace(void) { return gCurrentArenaMaster->DrawPostRace(); }
 
 // Draws Freestyle arena models. Excite would draw coin pickups here, but no US event sets coin_file.
@@ -266,8 +267,10 @@ int DrawArenaPreRace(void) { return gCurrentArenaMaster->DrawPreRace(); }
 // Draws the player's event intro. Every event returns one, so the caller skips the dash helper.
 int DrawArenaIntro(int player) { return gCurrentArenaMaster->DrawIntro(player); }
 
-// ResultsOverlay::Draw gets the master's result unless a tutorial is active.
-// Drawing the tutorial returns one to skip the usual times page.
+// Unused: would show the current Tutorial task or its results in place of the times page.
+// Outside Tutorial, Excite Race would suppress the page without drawing anything. The other events
+// would leave the game to draw the times page itself. In practice, all four event types and multiplayer
+// skip this page entirely.
 int DrawArenaTimesPage(void) {
     if (IsTutorialTaskActive()) {
         DrawTutorial();

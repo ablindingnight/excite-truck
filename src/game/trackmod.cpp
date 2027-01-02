@@ -4,13 +4,14 @@
 //    keep the horizontal edge level even when the camera rolls. Leave position alone.
 // 2. When the player tilts an achievement trophy, make its up and forward directions
 //    unit length as the trophy turns.
-// Unused: a separate system for drawing course models needs track.grf, which no course
-//    supplies. It would choose from 24 entries by model type. These include
-//    turning pictures or picking one of 32 views, choosing parts of the sky to show, setting
-//    sunlight, ambient light, shadows and fog, spinning models, fading models with distance,
-//    scrolling textures and hiding faces turned away. Local flare sources would stop
-//    loading with an error. Placed scenery has a separate option to face the camera.
-//    No placement enables it.
+// Unused: a second way to draw courses would choose among 24 entries by model type. No course supplies
+// the required track.grf. The entries could select parts of the sky, set sunlight, ambient light,
+// shadow color and fog color, spin models, fade them with distance, scroll textures and hide faces
+// turned away from the camera. Trying to set up a local flare source would stop loading with an error.
+// Even with that file, only two of the 24 entries would get a direct request to draw. The sky entry
+// draws the visible parts of the sky. With sun flares enabled, the sun entry checks whether the sun and
+// flare are visible. The separate routines to turn pictures towards the camera or pick one of 32 views
+// would never run. Placed scenery has its own option to face the camera. No placement enables it.
 // Talks to: tree, caruimod, achview, objplace, graf, mlist, model, mrender, fabric, drone, sunflare.
 #include "game/shadowvol.h"
 #include "game/mem.h"
@@ -466,7 +467,8 @@ public:
         color = *(u32*)d;
         set = 1;
     }
-    // Calls SwapWord on four words. Init reads only the first as the shadow color.
+    // Unused: would reverse the bytes in each of four 32-bit values before taking the shadow color from the first.
+    // No course supplies track.grf.
     virtual void Swap(TObj* track_obj) {
         u8* d = GetTObjData(track_obj);
         SwapWord(d);
