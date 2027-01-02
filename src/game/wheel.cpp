@@ -87,8 +87,11 @@ Wheel::Wheel(void) {
 // Does nothing; destructor of the loose wheel physics object that CreateWheelPhob makes.
 Wheel::~Wheel(void) {}
 
-// Runs RigidBody::Init, puts the wheel at (0, -200, 0) and adds a "wheel-volume" SphereShape with the desc's radius,
-// stiff (times stiffK squared) and skin; turns ground collision on, sets time 0 and appends it to gLooseWheels.
+// Prepare a loose wheel as a rigid body 200 meters below the world origin. Give it a collision sphere
+// with the supplied friction. Convert the radius from inches to meters and the stiffness from pounds-force
+// per inch to newtons per meter, then multiply the stiffness by the square of the wheel's stiffness scale.
+// Enable ground contact, set the release time to zero and add the wheel to the list of spare loose wheels.
+// When a wheel comes off a truck, the game records the actual release time and uses that wheel's radius.
 void Wheel::Init(BodyDesc* bd) {
     WheelDesc* d = (WheelDesc*)bd;
     SphereShape* sphere;
